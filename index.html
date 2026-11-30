@@ -181,7 +181,7 @@ function draw1(p,r,t){const [g,W,Hh]=fit($('c1'));const ymax=Math.max(6,(r?r.ape
   const sx=W/(x1-x0),sy=(Hh-28)/ymax,s=Math.min(sx,sy*1.6);const X=x=>(x-x0)*sx,Y=y=>Hh-24-y*sy;
   const sky=g.createLinearGradient(0,0,0,Hh);sky.addColorStop(0,css('--orl'));sky.addColorStop(1,css('--card'));g.fillStyle=sky;g.fillRect(0,0,W,Hh);
   g.fillStyle='#d9a066';g.fillRect(0,Y(0),W,24);g.fillStyle='#e9b97e';g.fillRect(X(0),Y(0),X(END)-X(0),6);
-  g.fillStyle=css('--mute');g.font='600 13px Nunito';[0,9,18].forEach(v=>{g.fillRect(X(v)-1,Y(0),2,10);g.fillText(v+' m',X(v)-10,Hh-4)});
+  g.font='800 14px Nunito';g.textAlign='center';[0,9,18].forEach(v=>{g.fillStyle='#1d2430';g.fillRect(X(v)-1.5,Y(0),3,8);const t=v+' m',w=g.measureText(t).width+12;g.fillStyle='#ffffff';g.beginPath();g.roundRect(X(v)-w/2,Hh-21,w,18,9);g.fill();g.fillStyle='#1d2430';g.fillText(t,X(v),Hh-7)});g.textAlign='left';
   g.strokeStyle=css('--ink');g.lineWidth=4;g.beginPath();g.moveTo(X(NET),Y(0));g.lineTo(X(NET),Y(H));g.stroke();
   g.strokeStyle=css('--mute');g.lineWidth=1;for(let y=.9;y<H;y+=.25){g.beginPath();g.moveTo(X(NET)-5,Y(y));g.lineTo(X(NET)+5,Y(y));g.stroke()}
   g.fillStyle=css('--ink');g.fillText('filet 2,4 m',X(NET)+8,Y(H)+4);
