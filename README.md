@@ -1,16 +1,15 @@
-# Labo de mécanique
+# Labo de sciences
 
-Mini jeu de révision de mécanique pour la Terminale spécialité physique-chimie.
+Plateforme de mini-jeux pour comprendre la physique-chimie du lycée (spécialité, Première et Terminale).
 
-Quatre niveaux :
+## Contenu
 
-1. Le service au volley : mouvement dans un champ de pesanteur uniforme.
-2. Le condensateur : particule chargée dans un champ électrique uniforme.
-3. Le bilan des forces : poids, réaction, frottements, force électrique.
-4. Le chrono : 10 questions éclair tirées au hasard.
+- `index.html` : accueil, catalogue par niveau et par thème du programme, étoiles gagnées.
+- `terminale/mecanique/` : projectiles (volley), particule dans un condensateur, bilan des forces, chrono.
+- `terminale/titrage/` : titrage acide-base (burette, pH-mètre, indicateurs, équivalence, pKa).
 
-Le jeu tient dans un seul fichier, `index.html`, sans dépendance à installer. La progression de chaque élève est enregistrée dans son navigateur.
+Chaque jeu tient dans un seul fichier HTML, sans dépendance à installer. La progression est enregistrée dans le navigateur de l'élève (aucun compte, aucune donnée personnelle).
 
 ## Mise en ligne
 
-Le site est publié avec Netlify, relié à ce dépôt : chaque envoi sur la branche `main` met le site à jour.
+Publié avec Netlify, relié à ce dépôt : chaque envoi sur la branche `main` met le site à jour.

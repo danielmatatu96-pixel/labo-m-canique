@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le titrage · Labo de sciences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE : paillasse de chimie bienveillante, on manipule puis on comprend.
+   IDEA : une vraie burette au-dessus d'un bécher, avec pH-mètre et courbe qui se trace point par point.
+   PICTURE : la scène de titrage à gauche, la courbe pH = f(V) à droite.
+   COLOUR et TYPE : magenta chimie, couleurs réelles des indicateurs ; Fredoka + Nunito comme le reste du Labo.
+   LAYOUT : mission, scène, commandes et explications étape par étape, empilés sur téléphone. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4ef,#14171c);--card:light-dark(#ffffff,#1e232b);--ink:light-dark(#1d2430,#e9edf3);--mute:light-dark(#5d6675,#9aa4b2);
+--line:light-dark(#e3e0d8,#2e3540);--mg:#be185d;--mgl:light-dark(#fdf0f6,#3a1527);
+--ok:#059669;--okl:light-dark(#e8f8f1,#12302a);--ko:#dc2626;--kol:light-dark(#fdecec,#3a1717);--gold:#f59e0b;--goldl:light-dark(#fff7e6,#3a2c12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.btn{font-family:Fredoka,Nunito,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;padding:16px max(4vw,14px) 8px;max-width:1180px;margin:auto}
+.back{display:inline-block;color:var(--mute);font-weight:700;text-decoration:none;margin-bottom:4px;padding:6px 0}.back:hover{color:var(--ink)}
+h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05}
+.stars{font-weight:800;font-size:18px;color:var(--gold);white-space:nowrap}
+main{max-width:1180px;margin:auto;padding:8px max(4vw,14px) 40px}
+.mission{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:12px}
+.mission h2{margin:0 0 4px;font-size:20px}
+.dots{display:flex;gap:6px;margin:6px 0 8px}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:800;cursor:pointer;background:var(--card);color:var(--ink)}
+.dot.done{background:var(--ok);border-color:var(--ok);color:#fff}.dot.cur{outline:3px solid var(--gold);outline-offset:1px}
+.q{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-size:16px;cursor:pointer;min-height:44px;background:var(--line);color:var(--ink)}
+.btn.go{background:var(--mg);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text]{font:inherit;font-size:16px;width:140px;padding:9px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.stage{position:relative;height:clamp(300px,40vw,420px);border-radius:18px;overflow:hidden;border:2px solid var(--line);background:var(--card)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px}
+.panel h3{margin:0 0 8px;font-size:16px;color:var(--mute);font-weight:800}
+.big{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 10px}.big div{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}.big small{display:block;font-size:13px;color:var(--mute);font-weight:700}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg .btn{flex:1 1 auto;font-family:Nunito,sans-serif;font-weight:700;font-size:15px}
+.seg .btn[aria-pressed=true]{background:var(--mg);color:#fff}
+label.chk{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10px;min-height:44px;cursor:pointer}label.chk input{width:22px;height:22px;accent-color:var(--mg)}
+.st{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px dashed var(--line)}.st:first-child{border-top:0}
+.n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--mg);font:600 15px Fredoka,sans-serif}
+.st p{margin:0}.st .k{font-weight:800}.eq{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:8px;background:var(--bg);font-weight:700}
+.fb{margin-top:12px;border-radius:14px;padding:12px 16px;display:none;border-left:5px solid}
+.fb.ok{display:block;background:var(--okl);border-color:var(--ok)}.fb.ko{display:block;background:var(--kol);border-color:var(--ko)}.fb.info{display:block;background:var(--goldl);border-color:var(--gold)}
+.foot{color:var(--mute);font-size:14px;margin-top:18px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.stage{height:auto;aspect-ratio:auto}.stage{min-height:520px}}
+</style>
+</head>
+<body>
+<header><div><a class="back" href="/">← Labo de sciences</a><h1>Le titrage acide-base</h1></div><div class="stars" id="stars">★ 0 / 5</div></header>
+<main>
+  <div class="mission"><h2 id="mt"></h2><div class="dots" id="dots"></div><div id="mx"></div><div class="q" id="qz"></div></div>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="grid">
+    <div class="panel"><h3>À la paillasse</h3>
+      <div class="big"><div><small>Volume de soude versé</small><span id="vv">0,0 mL</span></div><div><small>pH-mètre</small><span id="ph">—</span></div></div>
+      <div class="seg" id="add">
+        <button class="btn" data-a="1">+ 1 mL</button><button class="btn" data-a="0.5">+ 0,5 mL</button><button class="btn" data-a="0.1">+ 0,1 mL</button><button class="btn" data-a="undo">Annuler</button><button class="btn" data-a="reset">Vider</button>
+      </div>
+      <h3 style="margin-top:14px">Indicateur coloré dans le bécher</h3>
+      <div class="seg" id="ind">
+        <button class="btn" data-i="none">Aucun</button><button class="btn" data-i="hel">Hélianthine</button><button class="btn" data-i="bbt">BBT</button><button class="btn" data-i="php">Phénolphtaléine</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="der"> Afficher la dérivée dpH/dV (son pic repère l'équivalence)</label>
+    </div>
+    <div class="panel"><h3>Ce que dit la chimie, étape par étape</h3><div id="steps"></div></div>
+  </div>
+  <div class="fb" id="fb"></div>
+  <p class="foot">Soude de concentration C<sub>B</sub> = 0,100 mol/L dans la burette, V<sub>A</sub> = 10,0 mL d'acide dans le bécher, 25 °C. Zones de virage : hélianthine 3,1 à 4,4 ; BBT 6,0 à 7,6 ; phénolphtaléine 8,2 à 10,0. Le pH affiché est calculé exactement (équilibres et autoprotolyse de l'eau).</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>Number(x).toFixed(d).replace('.',',');
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+const KEY='labo-titrage';let save={done:{}};try{save=JSON.parse(localStorage.getItem(KEY))||save}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const stars=()=>{$('stars').textContent='★ '+Object.keys(save.done).length+' / 5'};
+const CB=0.100,VA=10.0,KW=1e-14;
+const ACIDS={hcl:{nom:'acide chlorhydrique',f:'H₃O⁺',eq:'H₃O⁺ + HO⁻ → 2 H₂O',Ka:null},
+             eth:{nom:'acide éthanoïque',f:'CH₃COOH',eq:'CH₃COOH + HO⁻ → CH₃COO⁻ + H₂O',Ka:10**-4.76}};
+const IND={none:null,hel:{n:'hélianthine',a:3.1,b:4.4,c1:[214,48,49],c2:[240,190,40]},bbt:{n:'BBT',a:6.0,b:7.6,c1:[230,200,40],c2:[30,90,200]},php:{n:'phénolphtaléine',a:8.2,b:10.0,c1:[255,255,255],c2:[214,51,132]}};
+function pH(ac,Ca,Vb){const Vt=VA+Vb,cA=Ca*VA/Vt,na=CB*Vb/Vt,Ka=ACIDS[ac].Ka;
+  const f=lh=>{const h=10**lh;return h+na-KW/h-(Ka?cA*Ka/(Ka+h):cA)};let lo=-14.5,hi=1;for(let i=0;i<70;i++){const m=(lo+hi)/2;f(m)>0?hi=m:lo=m}return -(lo+hi)/2}
+const M=[
+ {t:'Repère l\'équivalence',ac:'hcl',Ca:0.100,show:true,x:'Dans le bécher : 10,0 mL d\'acide chlorhydrique à 0,100 mol/L. Verse la soude petit à petit (ralentis près du saut de pH !), puis <b>lis le volume à l\'équivalence V<sub>E</sub></b> sur la courbe : c\'est le milieu du saut de pH, là où la dérivée est maximale.',type:'num',ans:10.0,tol:0.3,unit:'mL',ph:'ex. 9,5',
+  why:'Le saut de pH est centré sur <b>V<sub>E</sub> = 10,0 mL</b> : à ce moment, la soude versée a exactement consommé tout l\'acide. Pour un acide fort, le pH vaut 7 à l\'équivalence.'},
+ {t:'Trouve la concentration',ac:'hcl',Ca:0.080,show:false,x:'Cette fois, la concentration C<sub>A</sub> de l\'acide chlorhydrique est <b>inconnue</b>. Fais le titrage, lis V<sub>E</sub>, puis <b>calcule C<sub>A</sub></b> (en mol/L) avec la relation d\'équivalence.',type:'num',ans:0.080,tol:0.004,unit:'mol/L',ph:'ex. 0,075',
+  why:'On lit V<sub>E</sub> = 8,0 mL. À l\'équivalence, C<sub>A</sub> × V<sub>A</sub> = C<sub>B</sub> × V<sub>E</sub>, donc C<sub>A</sub> = 0,100 × 8,0 ÷ 10,0 = <b>0,080 mol/L</b>. Les volumes peuvent rester en mL : ils sont au numérateur et au dénominateur.'},
+ {t:'Choisis le bon indicateur',ac:'eth',Ca:0.100,show:true,x:'On titre maintenant de l\'<b>acide éthanoïque</b> (acide faible, celui du vinaigre) à 0,100 mol/L. Essaie les trois indicateurs. <b>Lequel faut-il pour repérer l\'équivalence ?</b> Indice : regarde le pH à l\'équivalence.',type:'choice',choices:['Hélianthine (3,1 à 4,4)','BBT (6,0 à 7,6)','Phénolphtaléine (8,2 à 10,0)'],ans:2,
+  why:'Pour un acide faible, le pH à l\'équivalence est basique : environ <b>8,7</b> ici, car il reste la base CH₃COO⁻. Il faut un indicateur dont la zone de virage contient ce pH : la <b>phénolphtaléine</b> (8,2 à 10,0). Le BBT changerait de couleur trop tôt.'},
+ {t:'Mesure le pKa',ac:'eth',Ca:0.100,show:true,x:'Toujours l\'acide éthanoïque. À la <b>demi-équivalence</b> (V = V<sub>E</sub> ÷ 2), il y a autant d\'acide CH₃COOH que de base CH₃COO⁻, et alors pH = pKa. Fais le titrage et <b>donne le pKa</b> du couple.',type:'num',ans:4.76,tol:0.15,unit:'',ph:'ex. 4,5',
+  why:'V<sub>E</sub> = 10,0 mL, donc la demi-équivalence est à 5,0 mL. Le pH-mètre y affiche <b>4,76</b> : c\'est le pKa du couple CH₃COOH / CH₃COO⁻.'},
+ {t:'L\'équation du titrage',ac:'eth',Ca:0.100,show:true,x:'<b>Quelle est l\'équation de la réaction support</b> du titrage de l\'acide éthanoïque par la soude ? Elle doit être rapide, totale et unique.',type:'choice',choices:['CH₃COOH + HO⁻ → CH₃COO⁻ + H₂O','CH₃COOH + H₂O → CH₃COO⁻ + H₃O⁺','CH₃COO⁻ + H₃O⁺ → CH₃COOH + H₂O'],ans:0,
+  why:'Le réactif titrant est l\'ion hydroxyde HO⁻ de la soude : il arrache un H⁺ à l\'acide. La deuxième équation est la réaction de l\'acide avec l\'eau (pas un titrage), la troisième se passe à l\'envers.'}
+];
+let m=0,pts=[[0,0]],V=0,ind='none',lastAdd=[];
+const cur=()=>M[m];
+function measure(){const c=cur();return pH(c.ac,c.Ca,V)}
+function record(){pts=pts.filter(p=>Math.abs(p[0]-V)>1e-9);pts.push([V,measure()]);pts.sort((a,b)=>a[0]-b[0])}
+function color(p){const I=IND[ind];if(!I)return 'rgba(190,225,245,.55)';const t=Math.max(0,Math.min(1,(p-I.a)/(I.b-I.a)));
+  const c=I.c1.map((v,k)=>Math.round(v+(I.c2[k]-v)*t));return 'rgba('+c.join(',')+','+(ind==='php'?0.25+0.6*t:0.8)+')'}
+function fit(c){const r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;c.width=r.width*k;c.height=r.height*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);return [g,r.width,r.height]}
+function draw(){const [g,W,H]=fit($('cv'));g.fillStyle=css('--card');g.fillRect(0,0,W,H);const narrow=W<640;
+  const LW=narrow?W:Math.min(300,W*0.34),LH=narrow?H*0.42:H;const ink=css('--ink'),mute=css('--mute'),line=css('--line');
+  // burette
+  const bx=LW/2,by=14,bh=LH*0.52,bw=18;g.fillStyle=css('--bg');g.fillRect(bx-bw/2,by,bw,bh);
+  const lvl=V/25;g.fillStyle='rgba(120,160,230,.6)';g.fillRect(bx-bw/2,by+bh*lvl,bw,bh*(1-lvl));
+  g.strokeStyle=ink;g.lineWidth=2;g.strokeRect(bx-bw/2,by,bw,bh);for(let i=0;i<=25;i+=5){const y=by+bh*i/25;g.beginPath();g.moveTo(bx+bw/2,y);g.lineTo(bx+bw/2+6,y);g.stroke();g.fillStyle=mute;g.font='600 11px Nunito';g.fillText(i,bx+bw/2+9,y+4)}
+  g.beginPath();g.moveTo(bx,by+bh);g.lineTo(bx,by+bh+14);g.stroke();g.fillStyle=ink;g.font='700 12px Nunito';g.fillText('soude',bx-bw/2-44,by+18);
+  // beaker
+  const kx=bx-48,ky=by+bh+26,kw=96,kh=Math.max(60,LH-ky-40);const p=measure();
+  g.fillStyle=color(p);g.fillRect(kx+3,ky+kh*0.35,kw-6,kh*0.65-3);g.strokeStyle=ink;g.lineWidth=2.5;g.beginPath();g.moveTo(kx,ky);g.lineTo(kx,ky+kh);g.lineTo(kx+kw,ky+kh);g.lineTo(kx+kw,ky);g.stroke();
+  g.strokeStyle=mute;g.lineWidth=3;g.beginPath();g.moveTo(kx+kw-22,ky-24);g.lineTo(kx+kw-22,ky+kh-12);g.stroke();
+  g.fillStyle=ink;g.beginPath();g.roundRect(kx+kw+4,ky-30,64,30,8);g.fill();g.fillStyle='#7CFC9A';g.font='800 15px Nunito';g.fillText(fr(p),kx+kw+14,ky-10);
+  g.fillStyle=mute;g.font='600 12px Nunito';g.fillText(cur().show?ACIDS[cur().ac].nom:'acide inconnu',kx-6,ky+kh+16);
+  // graph
+  const gx=narrow?44:LW+46,gy=narrow?LH+18:24,gw=(narrow?W:W)-gx-16,gh=(narrow?H:H)-gy-36;
+  const X=v=>gx+gw*v/20,Y=q=>gy+gh*(1-q/14);g.strokeStyle=line;g.lineWidth=1;g.fillStyle=mute;g.font='600 11px Nunito';
+  for(let q=0;q<=14;q+=2){g.beginPath();g.moveTo(gx,Y(q));g.lineTo(gx+gw,Y(q));g.stroke();g.fillText(q,gx-20,Y(q)+4)}
+  for(let v=0;v<=20;v+=narrow?5:2){g.beginPath();g.moveTo(X(v),gy);g.lineTo(X(v),gy+gh);g.stroke();g.fillText(v,X(v)-5,gy+gh+15)}
+  g.fillStyle=ink;g.font='700 12px Nunito';g.fillText('pH',gx-24,gy-8);g.fillText('V versé (mL)',gx+gw-80,gy+gh+30);
+  const I=IND[ind];if(I){g.fillStyle='rgba(245,158,11,.12)';g.fillRect(gx,Y(I.b),gw,Y(I.a)-Y(I.b));g.fillStyle=mute;g.fillText('zone de virage',gx+6,Y(I.b)+14)}
+  if($('der').checked&&pts.length>2){const d=[];for(let i=1;i<pts.length;i++){const dv=pts[i][0]-pts[i-1][0];if(dv>0)d.push([(pts[i][0]+pts[i-1][0])/2,(pts[i][1]-pts[i-1][1])/dv])}
+    const mx=Math.max(...d.map(e=>e[1]),1);g.strokeStyle='rgba(124,58,237,.8)';g.lineWidth=2;g.beginPath();d.forEach((e,i)=>{const yy=gy+gh*(1-e[1]/mx*0.95);i?g.lineTo(X(e[0]),yy):g.moveTo(X(e[0]),yy)});g.stroke();
+    g.fillStyle='rgba(124,58,237,.9)';g.fillText('dérivée dpH/dV',gx+gw-110,gy+14)}
+  g.strokeStyle=css('--mg');g.lineWidth=2;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke();
+  g.fillStyle=css('--mg');pts.forEach(q=>{g.beginPath();g.arc(X(q[0]),Y(q[1]),3,0,7);g.fill()});
+  g.strokeStyle=ink;g.lineWidth=2;g.beginPath();g.arc(X(V),Y(p),6,0,7);g.stroke()}
+function steps(){const c=cur(),A=ACIDS[c.ac],nB=CB*V/1000,VE=c.Ca*VA/CB,p=measure();
+  const stp=(n,t,b)=>'<div class="st"><span class="n">'+n+'</span><div><p class="k">'+t+'</p><p>'+b+'</p></div></div>';
+  let where;if(V<VE-0.05)where='<b>Avant l\'équivalence</b> : l\'acide est encore en excès. Chaque goutte de soude est aussitôt consommée, le pH monte doucement.';
+  else if(V<=VE+0.05)where='<b>Équivalence</b> : l\'acide et la soude ont été introduits dans les proportions de l\'équation. Plus aucun des deux ne reste.';
+  else where='<b>Après l\'équivalence</b> : il n\'y a plus d\'acide, la soude ajoutée s\'accumule et le pH devient très basique.';
+  $('steps').innerHTML=
+   stp(1,'Ce qu\'on dose','Bécher : V<sub>A</sub> = 10,0 mL de '+A.nom+(c.show?' à C<sub>A</sub> = '+fr(c.Ca,3)+' mol/L':', de concentration C<sub>A</sub> <b>inconnue</b>')+'. Burette : soude, C<sub>B</sub> = 0,100 mol/L.')
+  +stp(2,'La réaction support','<span class="eq">'+A.eq+'</span><br>Elle est rapide, totale et unique : chaque ion HO⁻ versé détruit un acide. C\'est ce qui permet de compter l\'acide.')
+  +stp(3,'Ce qu\'on a versé','n<sub>B</sub> = C<sub>B</sub> × V<sub>B</sub> = 0,100 × '+fr(V/1000,4)+' L = <b>'+(nB?nB.toExponential(2).replace('.',',').replace('e-',' × 10<sup>−')+'</sup>':'0')+' mol</b> d\'ions HO⁻.')
+  +stp(4,'Où en est-on ?',c.show?where:'Repère toi-même le saut de pH : c\'est là que se trouve l\'équivalence.')
+  +stp(5,'La relation d\'équivalence','Au moment de l\'équivalence, n(acide au départ) = n(HO⁻ versés) :<br><span class="eq">C<sub>A</sub> × V<sub>A</sub> = C<sub>B</sub> × V<sub>E</sub></span>'+(c.show?' donc V<sub>E</sub> = '+fr(VE,1)+' mL ici.':' On en tire C<sub>A</sub> = C<sub>B</sub> × V<sub>E</sub> ÷ V<sub>A</sub>.'))
+  +stp(6,'Le pH',A.Ka?'Acide faible : au départ le pH n\'est pas très bas (il réagit peu avec l\'eau). À la <b>demi-équivalence</b>, autant d\'acide que de base : <b>pH = pKa</b>. À l\'équivalence il reste la base CH₃COO⁻, le pH est basique.':'Acide fort : il est totalement dissocié, le pH part de 1. À l\'équivalence il ne reste que de l\'eau salée : <b>pH = 7</b>.')}
+function ui(){$('vv').textContent=fr(V,1)+' mL';$('ph').textContent=fr(measure());document.querySelectorAll('#ind .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===ind));steps();draw()}
+function fb(cls,h){const e=$('fb');e.className='fb '+cls;e.innerHTML=h}
+function dots(){$('dots').innerHTML=M.map((_,i)=>'<button class="dot'+(save.done[i]?' done':'')+(i===m?' cur':'')+'" data-i="'+i+'" aria-label="Mission '+(i+1)+'">'+(i+1)+'</button>').join('')}
+function load(i){m=i;const c=cur();V=0;pts=[[0,measure()]];lastAdd=[];$('fb').className='fb';$('mt').textContent='Mission '+(i+1)+' sur 5 : '+c.t;$('mx').innerHTML=c.x;
+  $('qz').innerHTML=c.type==='num'?'<input type="text" id="ans" inputmode="decimal" autocomplete="off" placeholder="'+c.ph+'"> <span>'+c.unit+'</span><button class="btn go" data-k="num">Valider</button>'
+   :c.choices.map((t,k)=>'<button class="btn" data-k="'+k+'">'+t+'</button>').join('');dots();ui()}
+$('add').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  if(a==='reset'){V=0;pts=[[0,measure()]];lastAdd=[]}else if(a==='undo'){if(lastAdd.length){const d=lastAdd.pop();pts=pts.filter(p=>Math.abs(p[0]-V)>1e-9);V=Math.max(0,Math.round((V-d)*10)/10)}}
+  else{const d=+a;if(V+d>20.001){fb('info','La burette est réglée pour 20 mL au maximum : c\'est largement assez pour dépasser l\'équivalence.');return}V=Math.round((V+d)*10)/10;lastAdd.push(d);record()}ui()});
+$('ind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ind=b.dataset.i;ui()});
+$('der').addEventListener('change',draw);
+$('qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=cur();let good;
+  if(b.dataset.k==='num'){const raw=($('ans').value||'').trim().replace(',','.').replace(/\s/g,'');const v=parseFloat(raw);if(isNaN(v)){fb('info','Écris un nombre, par exemple 9,5 ou 0,075.');return}good=Math.abs(v-c.ans)<=c.tol}
+  else good=+b.dataset.k===c.ans;
+  if(good){save.done[m]=1;store();stars();dots();fb('ok',c.why+' <b>★ Mission réussie !</b>'+(m<4?' <button class="btn" data-next="1">Mission suivante</button>':' <b>Toutes les missions sont réussies, bravo !</b>'))}
+  else fb('ko','Pas encore. '+(c.type==='num'?'Vérifie ta lecture sur la courbe (affiche la dérivée pour repérer le pic) et tes unités.':'Observe le pH à l\'équivalence et les zones de virage, puis réessaie.'))});
+$('fb').addEventListener('click',e=>{if(e.target.closest('[data-next]'))load(Math.min(4,m+1))});
+$('dots').addEventListener('click',e=>{const b=e.target.closest('.dot');if(b)load(+b.dataset.i)});
+new ResizeObserver(()=>draw()).observe($('cv'));
+stars();load(0);
+}
+</script>
+</body>
+</html>
