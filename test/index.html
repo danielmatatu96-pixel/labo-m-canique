@@ -41,12 +41,12 @@ code{font-size:15px;background:var(--bg);padding:4px 8px;border-radius:8px;overf
 const L=window.LABO,$=id=>document.getElementById(id),P=new URLSearchParams(location.search),jeu=P.get('jeu'),ph=P.get('p');
 const NOMS={avant:'Test de départ',apres:'Test d\'arrivée',semaine:'Test de rappel (une semaine après)'};
 const D=L.get('labo-diag',{});
-function bilan(){const rows=Object.keys(LABO_JEUX).map(j=>{const d=D[j]||{},J=LABO_JEUX[j];
-  const r=k=>'<div class="row"><span>'+({avant:'Avant',apres:'Après',semaine:'1 semaine après'})[k]+'</span><div class="bar"><i style="width:'+(d[k]?d[k].score*20:0)+'%"></i></div><b>'+(d[k]?d[k].score+'/5':'—')+'</b></div>';
+function bilan(){const vus=Object.keys(LABO_JEUX).filter(j=>D[j]||L.get(LABO_JEUX[j].cle,null)),JX=vus.length?vus:Object.keys(LABO_JEUX);const rows=JX.map(j=>{const d=D[j]||{},J=LABO_JEUX[j];
+  const r=k=>'<div class="row"><span>'+({avant:'Avant',apres:'Après',semaine:'1 semaine après'})[k]+'</span><div class="bar"><i style="width:'+(d[k]?d[k].score*20:0)+'%"></i></div><b>'+(d[k]?d[k].score+'/5':'-')+'</b></div>';
   const next=!d.avant?'avant':!d.apres?'apres':!d.semaine?'semaine':null;
   return '<section class="card"><h2>'+J.nom+'</h2>'+r('avant')+r('apres')+r('semaine')+'<p class="muted">'+(next==='avant'?'À faire avant de jouer.':next==='apres'?'À faire une fois toutes les missions réussies.':next==='semaine'?(d.apres&&L.days(d.apres.date,L.today())>=7?'C\'est le moment du test de rappel.':'Test de rappel disponible 7 jours après le test d\'arrivée.'):'Les trois tests sont faits.')+'</p>'+
     (next&&!(next==='semaine'&&L.days(d.apres.date,L.today())<7)?'<a class="btn go" href="?jeu='+j+'&p='+next+'">'+NOMS[next]+'</a> ':'')+'<a class="btn" href="'+J.url+'">Aller au jeu</a></section>'}).join('');
-  const code=Object.keys(LABO_JEUX).map(j=>{const d=D[j]||{};return j.toUpperCase()+' '+['avant','apres','semaine'].map(k=>d[k]?d[k].score:'-').join('/')}).join(' · ');
+  const code=JX.map(j=>{const d=D[j]||{};return j.toUpperCase()+' '+['avant','apres','semaine'].map(k=>d[k]?d[k].score:'-').join('/')}).join(' · ');
   $('app').innerHTML='<h1><span class="recit">Les épreuves de l\'Académie · </span>Mes tests</h1><p class="lead">5 questions avant de jouer, les mêmes après, puis une semaine plus tard. Ça mesure ce que tu as vraiment retenu, pas seulement ce que tu as fait.</p>'+rows+
    '<section class="card"><h2>Envoyer mon bilan à mon prof</h2><p>Copie ce code et envoie-le par message :</p><p><code id="code">'+code+'</code></p><button class="btn go" id="cp">Copier mon bilan</button> <span id="cpok" class="muted" role="status"></span></section>';
   $('cp').addEventListener('click',()=>{navigator.clipboard.writeText($('code').textContent).then(()=>$('cpok').textContent='Copié !',()=>$('cpok').textContent='Sélectionne le code et copie-le à la main.')})}

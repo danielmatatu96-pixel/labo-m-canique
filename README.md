@@ -2,6 +2,8 @@
 
 Plateforme de mini-jeux de physique-chimie (Première et Terminale), dans l'univers du roman *Les Architectes du Réel*. Le récit est activé par défaut ; le bouton « Récit » en bas à droite le coupe (préférence gardée dans le navigateur).
 
+Jeux disponibles : Terminale (mécanique, titrage acide-base) et Première (énergie mécanique, tableau d'avancement, titrage colorimétrique).
+
 ## Historique : Labo de sciences
 
 Plateforme de mini-jeux pour comprendre la physique-chimie du lycée (spécialité, Première et Terminale).

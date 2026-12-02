@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le titrage colorimétrique · Académie de Vel-Naur</title>
+<script src="/assets/recit.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/page.css">
+<style>:root{--acc:#7c3aed}</style>
+</head>
+<body>
+<header><div><a class="back" href="/">← Académie de Vel-Naur</a><h1>Le titrage colorimétrique</h1></div><div class="stars" id="stars">★ 0 / 5</div></header>
+<main>
+  <div id="ban"></div>
+  <div class="mission"><h2 id="mt"></h2><div class="dots" id="dots"></div><div id="mx"></div><div class="q" id="qz"></div></div>
+  <div class="stage"><canvas id="cv" role="img" aria-label="Burette au-dessus d'un bécher"></canvas></div>
+  <div class="grid">
+    <div class="panel"><h3>À la paillasse</h3>
+      <div class="ctl" id="w_s"><div class="seg" id="seg"><button class="btn" data-s="mn">Permanganate dans fer(II)</button><button class="btn" data-s="io">Thiosulfate dans diiode</button></div></div>
+      <div class="big"><div><small>Volume versé</small><span id="vv">0,00 mL</span></div><div><small>Couleur du bécher</small><span id="col"></span></div></div>
+      <p class="sr" aria-live="polite" id="live"></p>
+      <div class="seg" id="add">
+        <button class="btn" data-a="1">+ 1 mL</button><button class="btn" data-a="0.5">+ 0,5 mL</button><button class="btn" data-a="0.1">+ 0,1 mL</button><button class="btn" data-a="0.05">+ 1 goutte</button><button class="btn" data-a="undo">Annuler</button><button class="btn" data-a="reset">Vider</button>
+      </div>
+    </div>
+    <div class="panel"><h3>Ce que dit la chimie, étape par étape</h3><div id="steps"></div></div>
+  </div>
+  <div class="fb" id="fb" role="status" aria-live="polite"></div>
+  <p class="foot" id="foot"></p>
+</main>
+<script src="/assets/questions.js"></script>
+<script src="/assets/labo.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>Number(x).toFixed(d).replace('.',',');
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+let save=LABO.get('labo-tit1',{done:{}});const store=()=>LABO.set('labo-tit1',save);
+const stars=()=>{$('stars').textContent='★ '+Object.keys(save.done).length+' / 5'};
+const ban=()=>{$('ban').innerHTML=LABO.banner('tit1',Object.keys(save.done).length)};
+const VA=10.0,CT=0.020;
+const SYS={
+ mn:{tit:'MnO₄⁻',tn:'permanganate de potassium',an:'ions fer(II) Fe²⁺',eq:'MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O',k:5,
+   rel:'n(Fe²⁺) = 5 × n(MnO₄⁻)<sub>versé</sub>',ce:'C<sub>Fe</sub> = 5 × C × V<sub>E</sub> ÷ V<sub>A</sub>',VE:c=>c*VA/(5*CT),
+   color:(V,VE)=>{if(V<VE-1e-9){const f=V/VE;return {rgb:[250,245-25*f,200-70*f],a:.35+.2*f,n:V>0?'jaune pâle':'presque incolore'}}const ex=CT*(V-VE)/(VA+V);return {rgb:[150,30,150],a:Math.min(.95,.35+ex/4e-4),n:'violet persistant'}},
+   role:'L\'ion permanganate est violet ; les ions Mn²⁺ formés sont presque incolores. Tant qu\'il reste du Fe²⁺, chaque goutte violette est aussitôt décolorée. Dès que Fe²⁺ est épuisé, le violet <b>persiste</b> : c\'est l\'équivalence. Pas besoin d\'indicateur.'},
+ io:{tit:'S₂O₃²⁻',tn:'thiosulfate de sodium',an:'diiode I₂ (avec de l\'empois d\'amidon)',eq:'I₂ + 2 S₂O₃²⁻ → 2 I⁻ + S₄O₆²⁻',k:0.5,
+   rel:'n(I₂) = n(S₂O₃²⁻)<sub>versé</sub> ÷ 2',ce:'C<sub>I₂</sub> = C × V<sub>E</sub> ÷ (2 V<sub>A</sub>)',VE:c=>2*c*VA/CT,
+   color:(V,VE)=>{if(V<VE-1e-9){const f=1-V/VE;return {rgb:[25,35,120],a:Math.max(.25,.9*Math.sqrt(f)),n:'bleu nuit'}}return {rgb:[240,240,245],a:.25,n:'incolore'}},
+   role:'Avec l\'empois d\'amidon, le diiode donne une couleur bleu nuit. Le thiosulfate consomme le diiode : à l\'équivalence, il n\'y en a plus, et la couleur bleue <b>disparaît</b> d\'un coup.'}};
+const st={s:'mn',c:0.08,V:0,hist:[]};
+const VE=()=>SYS[st.s].VE(st.c);
+function draw(){const c=$('cv'),r=c.getBoundingClientRect(),k=devicePixelRatio||1;c.width=r.width*k;c.height=r.height*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);
+  const W=r.width,H=r.height,S=SYS[st.s],col=S.color(st.V,VE()),ink=css('--ink'),mute=css('--mute');g.fillStyle=css('--card');g.fillRect(0,0,W,H);
+  const cx=W/2,bh=Math.min(H*.52,260),bt=H*.06,bw=26;/* burette */
+  g.fillStyle=st.s==='mn'?'rgba(150,30,150,.75)':'rgba(230,230,240,.6)';const lvl=Math.min(1,st.V/25);g.fillRect(cx-bw/2,bt+bh*lvl,bw,bh*(1-lvl));
+  g.strokeStyle=ink;g.lineWidth=2;g.strokeRect(cx-bw/2,bt,bw,bh);g.fillStyle=mute;g.font='11px Nunito,sans-serif';
+  for(let v=0;v<=25;v+=5){const y=bt+bh*v/25;g.beginPath();g.moveTo(cx+bw/2,y);g.lineTo(cx+bw/2+8,y);g.stroke();g.fillText(v+' mL',cx+bw/2+11,y+4)}
+  g.beginPath();g.moveTo(cx-4,bt+bh);g.lineTo(cx-4,bt+bh+26);g.lineTo(cx+4,bt+bh+26);g.lineTo(cx+4,bt+bh);g.stroke();
+  g.fillStyle=ink;g.font='700 13px Nunito,sans-serif';g.textAlign='right';g.fillText(S.tit+' : '+fr(CT,3)+' mol/L',cx-bw/2-10,bt+16);g.textAlign='left';
+  /* bécher */
+  const yb=bt+bh+40,bwd=Math.min(220,W*.5),bhh=H-yb-34,x0=cx-bwd/2,liq=bhh*(.45+.25*Math.min(1,st.V/20));
+  g.fillStyle='rgba('+col.rgb.join(',')+','+col.a+')';g.fillRect(x0+3,yb+bhh-liq,bwd-6,liq-3);
+  g.strokeStyle=ink;g.lineWidth=3;g.beginPath();g.moveTo(x0,yb);g.lineTo(x0,yb+bhh);g.lineTo(x0+bwd,yb+bhh);g.lineTo(x0+bwd,yb);g.stroke();
+  g.fillStyle=mute;g.textAlign='center';g.fillText(S.an+', V = 10,0 mL',cx,yb+bhh+20);g.textAlign='left';
+  $('vv').textContent=fr(st.V,2)+' mL';$('col').textContent=col.n;
+  c.setAttribute('aria-label','Burette au-dessus d\'un bécher. Volume versé '+fr(st.V,2)+' mL. Couleur du bécher : '+col.n+'.')}
+function steps(){const S=SYS[st.s],before=st.V<VE()-1e-9,Sx=(n,k,t)=>'<div class="st"><span class="n">'+n+'</span><div><p class="k">'+k+'</p><p>'+t+'</p></div></div>';
+  $('steps').innerHTML=Sx(1,'La réaction du titrage','<span class="eq">'+S.eq+'</span><br>Elle est rapide, totale et unique : chaque goutte versée réagit aussitôt.')+
+   Sx(2,'Comment voir l\'équivalence',S.role)+
+   Sx(3,'Où en est-on ?',st.V===0?'Rien n\'est encore versé.':before?'<b>Avant l\'équivalence</b> : le réactif versé ('+S.tit+') est entièrement consommé, il est limitant.':'<b>Après l\'équivalence</b> : le réactif titré est épuisé, le réactif versé s\'accumule.')+
+   Sx(4,'La relation à l\'équivalence','À l\'équivalence, les réactifs ont été mélangés dans les proportions de l\'équation (les coefficients) : <span class="eq">'+S.rel+'</span>, donc <span class="eq">'+S.ce+'</span>.');
+  $('foot').innerHTML='Burette : '+S.tn+' à C = '+fr(CT,3)+' mol/L. Bécher : V<sub>A</sub> = 10,0 mL de solution à titrer, de concentration inconnue. Une goutte vaut 0,05 mL.'}
+function ui(){document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.s));draw();steps()}
+$('add').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='undo'){st.V=st.hist.pop()||0}else if(a==='reset'){st.V=0;st.hist=[]}else{st.hist.push(st.V);st.V=Math.min(25,Math.round((st.V+ +a)*100)/100)}
+  const prev=SYS[st.s].color(st.hist[st.hist.length-1]||0,VE()).n,now=SYS[st.s].color(st.V,VE()).n;$('live').textContent=fr(st.V,2)+' mL versés. '+(prev!==now?'La couleur change : '+now+'.':'')+'';ui()});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.s=b.dataset.s;st.V=0;st.hist=[];ui()});
+
+/* ================= MISSIONS ================= */
+const M=[
+ {t:'Repère l\'équivalence',x:'Verse le permanganate dans les ions fer(II). Repère le volume à partir duquel <b>la teinte violette persiste</b>. Ralentis quand tu t\'approches !',set:{s:'mn',c:0.080},
+  steps:[{p:'Quel est le volume équivalent V<sub>E</sub> ?',type:'num',ans:8.0,tol:0.12,unit:'mL',ph:'ex. 9,5',ok:'V<sub>E</sub> = 8,0 mL : à la goutte suivante, le violet ne disparaît plus.',
+     errs:[{v:9,tol:0.4,m:'Trop loin : le violet persiste déjà avant. Vide le bécher et recommence, goutte à goutte près de la fin.'}],bad:'Vide et recommence : verse vite au début, puis goutte à goutte, et note le volume où le violet reste.'},
+   {p:'Pourquoi n\'a-t-on pas besoin d\'indicateur coloré ici ?',type:'choice',choices:['Le permanganate est lui-même coloré : il signale son propre excès','Le fer(II) devient rouge à l\'équivalence','On ne cherche pas l\'équivalence'],ans:0,ok:'MnO₄⁻ est violet et ses produits sont presque incolores : il joue le rôle d\'indicateur.',
+     w:['','La couleur qui apparaît est celle du permanganate en excès, pas celle du fer.','Si : tout le titrage sert à trouver l\'équivalence.']}],
+  why:'Le violet qui persiste, c\'est le permanganate en excès : il n\'y a plus de Fe²⁺ pour le consommer.'},
+ {t:'La concentration en fer(II)',x:'Un autre bécher de 10,0 mL d\'ions Fe²⁺ donne V<sub>E</sub> = 6,4 mL de permanganate à 0,020 mol/L.',set:{s:'mn',c:0.064},
+  steps:[{p:'Quelle relation est vraie à l\'équivalence ? (MnO₄⁻ + 5 Fe²⁺ + …)',type:'choice',choices:['n(Fe²⁺) = 5 × n(MnO₄⁻) versé','n(Fe²⁺) = n(MnO₄⁻) versé','n(MnO₄⁻) versé = 5 × n(Fe²⁺)'],ans:0,ok:'Un MnO₄⁻ réagit avec 5 Fe²⁺ : il faut 5 fois plus de Fe²⁺.',
+     w:['','Les coefficients ne sont pas 1 et 1 : il y a un 5 devant Fe²⁺.','C\'est à l\'envers : un ion permanganate consomme 5 ions fer.']},
+   {p:'Calcule la quantité de permanganate versée, n = C × V<sub>E</sub> (V en litres).',type:'num',ans:1.28e-4,tol:0.02e-4,unit:'mol',ph:'ex. 2,5e-4',ok:'n = 0,020 × 6,4 × 10<sup>−3</sup> = 1,28 × 10<sup>−4</sup> mol.',
+     errs:[{v:0.128,tol:0.002,m:'Le volume doit être en litres : 6,4 mL = 6,4 × 10<sup>−3</sup> L.'},{v:3.125e-3,tol:0.1e-3,m:'On multiplie C par V, on ne divise pas.'}],bad:'n = 0,020 × 0,0064.'},
+   {p:'Calcule la concentration en ions Fe²⁺ (V<sub>A</sub> = 10,0 mL).',type:'num',ans:0.064,tol:0.001,unit:'mol/L',ph:'ex. 0,05',ok:'n(Fe²⁺) = 5 × 1,28 × 10<sup>−4</sup> = 6,4 × 10<sup>−4</sup> mol, et C = 6,4 × 10<sup>−4</sup> ÷ 0,0100 = 0,064 mol/L.',
+     errs:[{v:0.0128,tol:0.0003,m:'Tu as oublié le 5 : n(Fe²⁺) = 5 × n(MnO₄⁻).'},{v:0.00256,tol:0.0001,m:'Tu as divisé par 5 au lieu de multiplier : il y a 5 fois plus de Fe²⁺ que de MnO₄⁻.'},{v:64,tol:1,m:'V<sub>A</sub> doit être en litres : 10,0 mL = 0,0100 L.'}],bad:'C = 5 × n(MnO₄⁻) ÷ V<sub>A</sub>, avec V<sub>A</sub> = 0,0100 L.'}],
+  why:'Tu peux vérifier en versant : le violet persiste à 6,4 mL.'},
+ {t:'Le diiode et le thiosulfate',x:'Change de montage : le thiosulfate est versé dans 10,0 mL de diiode avec de l\'empois d\'amidon. Repère le volume où <b>le bleu disparaît</b>.',set:{s:'io',c:0.0090},
+  steps:[{p:'Quel est le volume équivalent V<sub>E</sub> ?',type:'num',ans:9.0,tol:0.12,unit:'mL',ph:'ex. 7,5',ok:'V<sub>E</sub> = 9,0 mL : le bleu vient de disparaître.',errs:[{v:10,tol:0.4,m:'Le bleu a disparu avant. Recommence et ralentis près de la fin.'}],bad:'Vide et recommence : note le volume exact où le bleu disparaît.'},
+   {p:'I₂ + 2 S₂O₃²⁻ → 2 I⁻ + S₄O₆²⁻. Calcule la concentration en diiode, C<sub>I₂</sub> = C × V<sub>E</sub> ÷ (2 V<sub>A</sub>).',type:'num',ans:0.0090,tol:0.0002,unit:'mol/L',ph:'ex. 0,005',ok:'C<sub>I₂</sub> = 0,020 × 9,0 ÷ (2 × 10,0) = 0,0090 mol/L.',
+     errs:[{v:0.018,tol:0.0003,m:'Il manque le 2 : un I₂ consomme 2 S₂O₃²⁻, donc n(I₂) = n(S₂O₃²⁻) ÷ 2.'},{v:0.036,tol:0.0005,m:'Tu as multiplié par 2 : c\'est l\'inverse, n(I₂) = n(S₂O₃²⁻) ÷ 2.'}],bad:'C<sub>I₂</sub> = 0,020 × 9,0 ÷ (2 × 10,0). Les deux volumes en mL se simplifient.'}],
+  why:'Ici, c\'est la disparition d\'une couleur qui signale l\'équivalence, et non son apparition.'},
+ {t:'Comprendre l\'équivalence',x:'Trois questions pour vérifier que tu as compris ce qui se passe dans le bécher.',set:{s:'mn',c:0.080},
+  steps:[{p:'À l\'équivalence…',type:'choice',choices:['les réactifs ont été mélangés dans les proportions de l\'équation','les deux solutions ont le même volume','les deux solutions ont la même concentration'],ans:0,ok:'C\'est la définition : les réactifs sont introduits dans les proportions stœchiométriques, et tous deux sont épuisés.',
+     w:['','Les volumes n\'ont aucune raison d\'être égaux : ici 8,0 mL contre 10,0 mL.','Ce qui compte, ce sont les quantités de matière et les coefficients, pas les concentrations.']},
+   {p:'Avant l\'équivalence, quel est le réactif limitant ?',type:'choice',choices:['Le réactif versé par la burette','Le réactif du bécher'],ans:0,ok:'Avant l\'équivalence, chaque goutte versée est entièrement consommée : le réactif versé est limitant.',w:['','Le réactif du bécher est en excès tant qu\'on n\'a pas atteint l\'équivalence.']},
+   {p:'Pourquoi verser goutte à goutte près de l\'équivalence ?',type:'choice',choices:['Pour ne pas dépasser V<sub>E</sub> sans le voir','Pour que la réaction ait le temps de chauffer','Pour économiser le réactif'],ans:0,ok:'Une goutte vaut 0,05 mL : c\'est la précision de la lecture de V<sub>E</sub>.',
+     w:['','La réaction est rapide : ce n\'est pas une question de temps de réaction.','Ce n\'est pas une question d\'économie : c\'est la précision du résultat qui compte.']}],
+  why:'Retiens : à l\'équivalence, le réactif titré et le réactif titrant sont épuisés tous les deux.'},
+ {t:'Le titrage de précision',x:'Nouveau bécher d\'ions Fe²⁺, concentration inconnue. Trouve V<sub>E</sub> <b>à la goutte près</b>, puis déduis la concentration.',set:{s:'mn',c:0.0725},
+  steps:[{p:'Quel est le volume équivalent V<sub>E</sub> ?',type:'num',ans:7.25,tol:0.06,unit:'mL',ph:'ex. 8,15',ok:'V<sub>E</sub> = 7,25 mL.',errs:[{v:7.3,tol:0.02,m:'Tu as dépassé d\'une goutte : annule et regarde la couleur goutte par goutte.'},{v:8,tol:0.3,m:'Trop loin. Vide, verse vite jusqu\'à 6 mL, puis goutte à goutte.'}],bad:'Vide et recommence en allant goutte à goutte après 6 mL. Note le premier volume où le violet persiste.'},
+   {p:'Calcule la concentration en ions Fe²⁺.',type:'num',ans:0.0725,tol:0.0008,unit:'mol/L',ph:'ex. 0,06',ok:'C = 5 × 0,020 × 7,25 ÷ 10,0 = 0,0725 mol/L.',errs:[{v:0.0145,tol:0.0003,m:'Il manque le 5 de l\'équation.'},{v:0.0029,tol:0.0001,m:'Il faut multiplier par 5, pas diviser.'}],bad:'C = 5 × C<sub>MnO₄⁻</sub> × V<sub>E</sub> ÷ V<sub>A</sub>.'}],
+  why:'Un titrage à la goutte près donne V<sub>E</sub> à 0,05 mL près : moins de 1 % d\'erreur.'}
+];
+let mi=0;
+function fb(cls,h){$('fb').className='fb '+cls;$('fb').innerHTML=h}
+function dots(){$('dots').innerHTML=M.map((_,i)=>'<button class="dot'+(save.done[i]?' done':'')+(i===mi?' cur':'')+'" data-i="'+i+'" aria-label="Mission '+(i+1)+'">'+(i+1)+'</button>').join('')}
+$('dots').addEventListener('click',e=>{const b=e.target.closest('.dot');if(b)load(+b.dataset.i)});
+function win(why){save.done[mi]=1;store();stars();dots();ban();fb('ok',why+' <b>★ Mission réussie !</b>'+(mi<4?' <button class="btn" data-next="1">Mission suivante</button>':' <b>Toutes les missions sont réussies, bravo !</b>'))}
+$('fb').addEventListener('click',e=>{if(e.target.closest('[data-next]'))load(Math.min(4,mi+1))});
+function load(i){mi=i;const m=M[i];$('mt').textContent='Mission '+(i+1)+' sur 5 : '+m.t;$('mx').innerHTML=m.x;$('fb').className='fb';
+  st.s=m.set.s;st.c=m.set.c;st.V=0;st.hist=[];$('w_s').classList.add('locked');
+  LABO.stepper($('qz'),$('fb'),m.steps,()=>win(m.why));dots();ui()}
+new ResizeObserver(()=>draw()).observe($('cv'));
+stars();ban();load(0);
+}
+</script>
+</body></html>

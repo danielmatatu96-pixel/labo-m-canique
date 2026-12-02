@@ -104,11 +104,12 @@ const CAT={T:[
     {t:'Les ondes et l\'effet Doppler',d:'Une sirène qui passe : décalage de fréquence et vitesse de la source.',c:C.onde}]}],
  P:[
   {th:'Constitution et transformations de la matière',items:[
-    {t:'Le tableau d\'avancement',d:'Réactif limitant, avancement maximal et bilan de matière.',c:C.chim},
+    {t:'Le tableau d\'avancement',d:'Réactif limitant, avancement maximal, mélange stœchiométrique.',u:'/premiere/avancement/',k:'labo-avan',max:5,c:C.chim},
+    {t:'Le titrage colorimétrique',d:'Permanganate, diiode : repère l\'équivalence à la couleur et calcule la concentration.',u:'/premiere/titrage/',k:'labo-tit1',max:5,c:C.chim},
     {t:'Molécules et schémas de Lewis',d:'Doublets, géométrie et polarité des molécules.',c:C.chim}]},
   {th:'Mouvement et interactions',items:[
     {t:'Forces et champs',d:'Champ de gravitation, champ électrique, interactions à distance.',c:C.meca},
-    {t:'Énergie mécanique',d:'Énergie cinétique, potentielle, travail d\'une force.',c:C.meca}]},
+    {t:'L\'énergie mécanique',d:'Un skateur sur une rampe : énergie cinétique, potentielle, frottements.',u:'/premiere/energie/',k:'labo-ener',max:5,c:C.meca}]},
   {th:'Ondes et signaux',items:[
     {t:'Ondes mécaniques',d:'Célérité, période, longueur d\'onde.',c:C.onde},
     {t:'Lentilles et images',d:'Construis l\'image d\'un objet avec une lentille convergente.',c:C.onde}]}]};
@@ -122,8 +123,9 @@ function card(it){const on=!!it.u,p=prog(it);
 function render(lv){$('list').innerHTML=CAT[lv].map(g=>'<section class="theme"><h2>'+esc(g.th)+'</h2><div class="cards">'+g.items.map(card).join('')+'</div></section>').join('');
   $('tT').setAttribute('aria-selected',lv==='T');$('tP').setAttribute('aria-selected',lv==='P')}
 let total=0;[...CAT.T,...CAT.P].forEach(g=>g.items.forEach(it=>total+=prog(it)));$('tot').textContent='★ '+total+' étoile'+(total>1?'s':'')+' gagnée'+(total>1?'s':'');
-$('tT').addEventListener('click',()=>render('T'));$('tP').addEventListener('click',()=>render('P'));
-render('T');
+const NV=(()=>{try{return localStorage.getItem('vn-niv')||'T'}catch(e){return 'T'}})();
+$('tT').addEventListener('click',()=>{render('T');try{localStorage.setItem('vn-niv','T')}catch(e){}});$('tP').addEventListener('click',()=>{render('P');try{localStorage.setItem('vn-niv','P')}catch(e){}});
+render(NV==='P'?'P':'T');
 {let R={};try{R=JSON.parse(localStorage.getItem('labo-revision'))||{}}catch(e){}const d=new Date(),T=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const due=Object.values(R.cards||{}).filter(c=>c.due<=T).length;if(R.last===T&&R.doneToday)$('dsub').textContent='Fait aujourd\'hui ✓ Série : '+(R.streak||1)+' jour'+((R.streak||1)>1?'s':'')+'. Reviens demain.';
  else if(due)$('dsub').textContent=due+' question'+(due>1?'s':'')+' à revoir aujourd\'hui'+(R.streak?' · série : '+R.streak+' j':'')+'.';}

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'énergie mécanique · Académie de Vel-Naur</title>
+<script src="/assets/recit.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/page.css">
+<style>:root{--acc:#ea580c}</style>
+</head>
+<body>
+<header><div><a class="back" href="/">← Académie de Vel-Naur</a><h1>L'énergie mécanique</h1></div><div class="stars" id="stars">★ 0 / 5</div></header>
+<main>
+  <div id="ban"></div>
+  <div class="mission"><h2 id="mt"></h2><div class="dots" id="dots"></div><div id="mx"></div><div class="q" id="qz"></div></div>
+  <div class="stage"><canvas id="cv" role="img" aria-label="Rampe de skate en U, vue de côté, avec le skateur au départ"></canvas></div>
+  <div class="grid">
+    <div class="panel"><h3>Réglages</h3>
+      <div class="ctl" id="w_h"><label for="r_h"><span>Hauteur de départ h</span><output id="o_h"></output></label><input type="range" id="r_h" min="1" max="5" step="0.1" value="4"></div>
+      <div class="ctl" id="w_m"><label for="r_m"><span>Masse m du skateur</span><output id="o_m"></output></label><input type="range" id="r_m" min="30" max="90" step="5" value="50"></div>
+      <label class="chk" id="w_f"><input type="checkbox" id="fr"> Frottements (force constante f = 40 N, opposée au mouvement)</label>
+      <div class="q"><button class="btn go" id="go">Lâcher le skateur</button><button class="btn" id="stop">Arrêter</button></div>
+      <h3 style="margin-top:14px">Énergies en ce moment</h3>
+      <div class="bars" id="bars"></div>
+      <p class="sr" aria-live="polite" id="live"></p>
+    </div>
+    <div class="panel"><h3>Ce que dit la physique, étape par étape</h3><div id="steps"></div></div>
+  </div>
+  <div class="fb" id="fb" role="status" aria-live="polite"></div>
+  <p class="foot">Rampe en U de 12 m de large et 5 m de haut, g = 9,81 N/kg. L'énergie potentielle de pesanteur est comptée à partir du bas de la rampe (E<sub>pp</sub> = 0 en bas). Le skateur part sans vitesse.</p>
+</main>
+<script src="/assets/questions.js"></script>
+<script src="/assets/labo.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fr=(x,d=2)=>Number(x).toFixed(d).replace('.',',');
+const G=9.81,K=5/36,XM=6,F=40;
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+let save=LABO.get('labo-ener',{done:{}});const store=()=>LABO.set('labo-ener',save);
+const stars=()=>{$('stars').textContent='★ '+Object.keys(save.done).length+' / 5'};
+const ban=()=>{$('ban').innerHTML=LABO.banner('ener',Object.keys(save.done).length)};
+const yOf=x=>K*x*x;
+/* longueur de rampe parcourue entre le départ (hauteur h) et le bas */
+const arc=h=>{const x0=Math.sqrt(h/K),n=400;let s=0;for(let i=0;i<n;i++){const x=x0*(i+.5)/n;s+=Math.sqrt(1+(2*K*x)**2)*x0/n}return s};
+const P=()=>({h:+$('r_h').value,m:+$('r_m').value,f:$('fr').checked});
+let st=null,anim=null;
+/* simulation : énergie mécanique Em = m g h − f × distance parcourue */
+function sim(p){const x0=-Math.sqrt(p.h/K),dt=0.002;let x=x0,dir=1,D=0,t=0,vb=null,hr=0,pass=0;const tr=[];
+  while(t<14){const E=p.m*G*p.h-(p.f?F*D:0);if(E<=0.5)break;let ec=E-p.m*G*yOf(x);
+    if(ec<=0){if(dir>0&&x>0){if(!pass){hr=yOf(x);pass=1}dir=-1}else if(dir<0&&x<0)dir=1;ec=0}
+    const v=Math.sqrt(2*Math.max(ec,0)/p.m);const nx=x+dir*Math.max(v,0.05)*dt/Math.sqrt(1+(2*K*x)**2);
+    if(vb===null&&x<0&&nx>=0)vb=v;
+    D+=Math.abs(nx-x)*Math.sqrt(1+(2*K*x)**2);x=nx;t+=dt;if(Math.round(t/dt)%10===0)tr.push({t,x,v,D});
+    if(pass===0&&x>0)hr=Math.max(hr,yOf(x))}
+  return {tr,vb:vb||0,hr,x0}}
+function draw(x,v,D){const c=$('cv'),r=c.getBoundingClientRect(),k=devicePixelRatio||1;c.width=r.width*k;c.height=r.height*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);
+  const W=r.width,H=r.height,s=Math.min((W-70)/12.6,(H-50)/5.6),X=x=>W/2+x*s,Y=y=>H-28-y*s,ink=css('--ink'),mute=css('--mute'),acc=css('--acc');
+  g.clearRect(0,0,W,H);g.fillStyle=css('--card');g.fillRect(0,0,W,H);
+  g.strokeStyle=css('--line');g.fillStyle=mute;g.font='12px Nunito,sans-serif';g.lineWidth=1;
+  for(let y=0;y<=5;y++){g.beginPath();g.moveTo(X(-6.3),Y(y));g.lineTo(X(6.3),Y(y));g.stroke();g.fillText(y+' m',X(-6.3)-34,Y(y)+4)}
+  g.beginPath();for(let i=0;i<=120;i++){const xx=-XM+i*XM/60;i?g.lineTo(X(xx),Y(yOf(xx))):g.moveTo(X(xx),Y(yOf(xx)))}g.lineTo(X(XM),Y(-0.6));g.lineTo(X(-XM),Y(-0.6));g.closePath();
+  g.fillStyle='rgba(120,113,108,.35)';g.fill();g.strokeStyle=ink;g.lineWidth=3;g.beginPath();for(let i=0;i<=120;i++){const xx=-XM+i*XM/60;i?g.lineTo(X(xx),Y(yOf(xx))):g.moveTo(X(xx),Y(yOf(xx)))}g.stroke();
+  const p=P();g.setLineDash([6,6]);g.strokeStyle=acc;g.lineWidth=2;g.beginPath();g.moveTo(X(-6.3),Y(p.h));g.lineTo(X(6.3),Y(p.h));g.stroke();g.setLineDash([]);
+  g.fillStyle=acc;g.font='700 13px Nunito,sans-serif';g.fillText('départ : '+fr(p.h,1)+' m',X(6.3)-110,Y(p.h)-6);
+  const y=yOf(x),sl=Math.atan(2*K*x);g.save();g.translate(X(x),Y(y));g.rotate(-sl);
+  g.fillStyle=ink;g.fillRect(-14,-6,28,4);g.fillStyle=acc;g.beginPath();g.arc(0,-20,10,0,7);g.fill();g.fillStyle=ink;g.beginPath();g.arc(-9,-1,3,0,7);g.arc(9,-1,3,0,7);g.fill();g.restore();
+  bars(p,y,v,D)}
+function bars(p,y,v,D){const Epp=p.m*G*y,Ec=p.m*v*v/2,E0=p.m*G*p.h,diss=p.f?Math.min(E0,F*D):0;
+  const row=(n,val,col)=>'<div class="b"><span>'+n+'</span><div class="tr"><i style="width:'+Math.max(0,100*val/E0)+'%;background:'+col+'"></i></div><span class="v">'+Math.round(val)+' J</span></div>';
+  $('bars').innerHTML=row('E<sub>c</sub> cinétique',Ec,'#0e7490')+row('E<sub>pp</sub> de position',Epp,'#ea580c')+row('E<sub>m</sub> mécanique',Ec+Epp,'#6d28d9')+(p.f?row('Perdue (chaleur)',diss,'#78716c'):'');
+  $('cv').setAttribute('aria-label','Rampe de skate en U. Skateur à '+fr(y,1)+' m de hauteur, vitesse '+fr(v,1)+' m/s.')}
+function steps(){const p=P(),E=p.m*G*p.h,d=arc(p.h),vb=Math.sqrt(2*E/p.m),Eb=Math.max(0,E-F*d),vbf=Math.sqrt(2*Eb/p.m);
+  const S=(n,k,t)=>'<div class="st"><span class="n">'+n+'</span><div><p class="k">'+k+'</p><p>'+t+'</p></div></div>';
+  $('steps').innerHTML=S(1,'L\'énergie de position','En haut, immobile, le skateur a une énergie potentielle de pesanteur : <span class="eq">E<sub>pp</sub> = m g h = '+p.m+' × 9,81 × '+fr(p.h,1)+' = '+Math.round(E)+' J</span>. Son énergie cinétique est nulle (v = 0).')+
+   S(2,'L\'énergie de vitesse','Quand il bouge : <span class="eq">E<sub>c</sub> = ½ m v²</span>. En descendant, il perd de la hauteur et gagne de la vitesse : l\'énergie change de forme.')+
+   S(3,'L\'énergie mécanique','<span class="eq">E<sub>m</sub> = E<sub>c</sub> + E<sub>pp</sub></span>. '+(p.f?'Avec frottements, elle diminue : <span class="eq">ΔE<sub>m</sub> = W(f) = − f × d</span>. Les frottements transforment une partie de l\'énergie en chaleur.':'Sans frottements, elle reste constante : c\'est la conservation de l\'énergie mécanique.'))+
+   S(4,'La vitesse en bas',p.f?'Jusqu\'en bas, il parcourt d ≈ '+fr(d,1)+' m : W(f) = −40 × '+fr(d,1)+' ≈ −'+Math.round(F*d)+' J. Il reste E<sub>c</sub> ≈ '+Math.round(Eb)+' J, donc <span class="eq">v = √(2 E<sub>c</sub> ÷ m) ≈ '+fr(vbf,2)+' m/s</span>.':'En bas, E<sub>pp</sub> = 0 : tout est devenu E<sub>c</sub>. <span class="eq">½ m v² = m g h donc v = √(2 g h) ≈ '+fr(vb,2)+' m/s</span>. La masse se simplifie !')}
+function ui(){const p=P();$('o_h').textContent=fr(p.h,1)+' m';$('o_m').textContent=p.m+' kg';steps();if(!anim)draw(-Math.sqrt(p.h/K),0,0)}
+function play(after){cancelAnimationFrame(anim);const p=P(),r=sim(p),t0=performance.now();st=r;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){const l=r.tr[r.tr.length-1]||{x:r.x0,v:0,D:0};draw(l.x,l.v,l.D);anim=null;after&&after(r);return}
+  let fired=false;const step=now=>{const t=(now-t0)/1000;let i=r.tr.findIndex(q=>q.t>=t);if(i<0)i=r.tr.length-1;const q=r.tr[i]||{x:r.x0,v:0,D:0};draw(q.x,q.v,q.D);
+    if(!fired&&(t>4.5||i===r.tr.length-1)){fired=true;$('live').textContent='Vitesse en bas : '+fr(r.vb,1)+' m/s. Remonte jusqu\'à '+fr(r.hr,2)+' m.';after&&after(r)}
+    if(i<r.tr.length-1)anim=requestAnimationFrame(step);else anim=null};anim=requestAnimationFrame(step)}
+$('stop').addEventListener('click',()=>{cancelAnimationFrame(anim);anim=null;ui()});
+['r_h','r_m','fr'].forEach(id=>$(id).addEventListener('input',()=>{cancelAnimationFrame(anim);anim=null;ui()}));
+
+/* ================= MISSIONS ================= */
+const M=[
+ {t:'Jusqu\'où remonte-t-il ?',x:'h = 4,0 m, m = 50 kg, <b>sans frottements</b>. Prédis avant de lâcher le skateur.',set:{h:4,m:50,f:false},
+  steps:[{p:'Sans frottements, jusqu\'à quelle hauteur remonte-t-il de l\'autre côté ?',type:'choice',choices:['Exactement 4 m','Moins de 4 m','Plus de 4 m'],ans:0,ok:'Sans frottements, E<sub>m</sub> se conserve : il remonte à la même hauteur, 4 m.',
+   w:['','Il perdrait de l\'énergie seulement s\'il y avait des frottements. Ici, il n\'y en a pas.','Il ne peut pas gagner d\'énergie : il part sans vitesse, donc il ne peut pas monter plus haut que son départ.']}],
+  why:'Regarde la barre violette : E<sub>m</sub> ne bouge pas, seules E<sub>c</sub> et E<sub>pp</sub> s\'échangent.'},
+ {t:'L\'énergie au départ',x:'h = 4,0 m, m = 50 kg, g = 9,81 N/kg, sans frottements. Le skateur part immobile.',set:{h:4,m:50,f:false},
+  steps:[{p:'Calcule son énergie potentielle de pesanteur au départ, E<sub>pp</sub> = m g h.',type:'num',ans:1962,tol:5,unit:'J',ph:'ex. 1500',ok:'E<sub>pp</sub> = 50 × 9,81 × 4,0 = 1 962 J.',
+     errs:[{v:200,tol:2,m:'Il manque g : E<sub>pp</sub> = m × g × h.'},{v:2000,tol:2,m:'Tu as pris g = 10. Ici on prend g = 9,81 N/kg.'},{v:490.5,tol:2,m:'Il manque h : multiplie aussi par la hauteur, 4,0 m.'}],bad:'E<sub>pp</sub> = 50 × 9,81 × 4,0.'},
+   {p:'Et son énergie cinétique au départ ?',type:'choice',choices:['0 J, car il est immobile','1 962 J','981 J'],ans:0,ok:'v = 0 donc E<sub>c</sub> = ½ m v² = 0.',w:['','C\'est son E<sub>pp</sub>. Au départ, il ne bouge pas encore.','E<sub>c</sub> = ½ m v² avec v = 0 : le ½ ne change rien, ça fait 0.']},
+   {p:'Calcule son énergie mécanique au départ, E<sub>m</sub> = E<sub>c</sub> + E<sub>pp</sub>.',type:'num',ans:1962,tol:5,unit:'J',ph:'ex. 1500',ok:'E<sub>m</sub> = 0 + 1 962 = 1 962 J.',bad:'E<sub>m</sub> = E<sub>c</sub> + E<sub>pp</sub> = 0 + 1 962.'}],
+  why:'Au départ, toute l\'énergie mécanique est sous forme de position.'},
+ {t:'La vitesse en bas',x:'Toujours h = 4,0 m, m = 50 kg, sans frottements : E<sub>m</sub> = 1 962 J.',set:{h:4,m:50,f:false},
+  steps:[{p:'En bas de la rampe (E<sub>pp</sub> = 0), que vaut son énergie cinétique ?',type:'choice',choices:['1 962 J : toute l\'E<sub>pp</sub> est devenue E<sub>c</sub>','0 J','981 J'],ans:0,ok:'E<sub>m</sub> se conserve : en bas, E<sub>c</sub> = E<sub>m</sub> = 1 962 J.',
+     w:['','En bas, il va au plus vite : son E<sub>c</sub> est maximale, pas nulle.','Il n\'y a pas de partage moitié-moitié : en bas, E<sub>pp</sub> = 0, donc tout est en E<sub>c</sub>.']},
+   {p:'Calcule sa vitesse en bas : ½ m v² = 1 962 J, donc v = √(2 × 1 962 ÷ 50).',type:'num',ans:8.86,tol:0.05,unit:'m/s',ph:'ex. 7,5',ok:'v = √(78,48) ≈ 8,86 m/s, soit environ 32 km/h.',
+     errs:[{v:78.5,tol:0.2,m:'78,5, c\'est v². Il reste à prendre la racine carrée.'},{v:6.26,tol:0.05,m:'Tu as oublié le 2 : v² = 2 E<sub>c</sub> ÷ m.'},{v:39.2,tol:0.2,m:'C\'est v² sans le 2 : n\'oublie ni le 2, ni la racine.'}],bad:'v = √(2 × E<sub>c</sub> ÷ m).'},
+   {p:'Si le skateur pesait 100 kg (même hauteur, sans frottements), sa vitesse en bas serait…',type:'choice',choices:['la même : 8,86 m/s','deux fois plus grande','deux fois plus petite'],ans:0,ok:'½ m v² = m g h : la masse se simplifie, v = √(2 g h) ne dépend pas de m.',
+     w:['','Il a deux fois plus d\'E<sub>pp</sub>, mais il lui faut aussi deux fois plus d\'énergie pour aller à la même vitesse.','Même raisonnement : la masse est des deux côtés de l\'égalité et se simplifie.']}],
+  why:'v = √(2 g h) : seule la hauteur compte, pas la masse.'},
+ {t:'Avec des frottements',x:'h = 4,0 m, m = 50 kg, avec frottements f = 40 N. Du départ jusqu\'en bas, il parcourt d = 7,0 m.',set:{h:4,m:50,f:true},
+  steps:[{p:'Calcule le travail des frottements jusqu\'en bas, W(f) = − f × d.',type:'num',ans:-280,tol:2,unit:'J',ph:'ex. −150',ok:'W(f) = −40 × 7,0 = −280 J : un travail résistant, négatif.',
+     errs:[{v:280,tol:2,m:'La valeur est bonne, mais les frottements s\'opposent au mouvement : leur travail est négatif.'},{v:-160,tol:2,m:'d n\'est pas la hauteur : c\'est la longueur de rampe parcourue, 7,0 m.'}],bad:'W(f) = − 40 × 7,0.'},
+   {p:'Il partait avec E<sub>m</sub> = 1 962 J. Quelle énergie cinétique lui reste-t-il en bas ?',type:'num',ans:1682,tol:3,unit:'J',ph:'ex. 1500',ok:'E<sub>c</sub> = 1 962 − 280 = 1 682 J.',
+     errs:[{v:2242,tol:3,m:'Les frottements lui font perdre de l\'énergie : on retire 280 J, on ne les ajoute pas.'}],bad:'ΔE<sub>m</sub> = W(f), donc E<sub>c</sub> en bas = 1 962 − 280.'},
+   {p:'Calcule sa vitesse en bas.',type:'num',ans:8.20,tol:0.05,unit:'m/s',ph:'ex. 7,5',ok:'v = √(2 × 1 682 ÷ 50) ≈ 8,20 m/s, contre 8,86 m/s sans frottements.',
+     errs:[{v:8.86,tol:0.03,m:'C\'est la vitesse sans frottements. Prends l\'énergie qui reste, 1 682 J.'},{v:67.3,tol:0.3,m:'C\'est v². Prends la racine carrée.'},{v:5.8,tol:0.05,m:'Tu as oublié le 2 : v = √(2 E<sub>c</sub> ÷ m).'}],bad:'v = √(2 × 1 682 ÷ 50).'}],
+  why:'Les frottements ont changé 280 J en chaleur : la barre violette baisse au fil du trajet.'},
+ {t:'Le défi : remonter à 3 m',x:'Avec <b>frottements</b> et m = 50 kg, choisis la hauteur de départ pour que le skateur remonte <b>au moins à 3,0 m</b> de l\'autre côté, sans dépasser le haut de la rampe.',set:{m:50,f:true},free:true,lock:['w_m','w_f'],
+  check:r=>r.hr>=3,fail:r=>'Il n\'est remonté qu\'à '+fr(r.hr,2)+' m : les frottements lui ont pris de l\'énergie à l\'aller comme au retour. Pars de plus haut.',
+  why:'Pour remonter à 3 m, il faut partir plus haut que 3 m : il faut de quoi payer les frottements sur tout le trajet.'}
+];
+let mi=0;
+function fb(cls,h){$('fb').className='fb '+cls;$('fb').innerHTML=h}
+function dots(){$('dots').innerHTML=M.map((_,i)=>'<button class="dot'+(save.done[i]?' done':'')+(i===mi?' cur':'')+'" data-i="'+i+'" aria-label="Mission '+(i+1)+'">'+(i+1)+'</button>').join('')}
+$('dots').addEventListener('click',e=>{const b=e.target.closest('.dot');if(b)load(+b.dataset.i)});
+function win(why){save.done[mi]=1;store();stars();dots();ban();fb('ok',why+' <b>★ Mission réussie !</b>'+(mi<4?' <button class="btn" data-next="1">Mission suivante</button>':' <b>Toutes les missions sont réussies, bravo !</b>'))}
+$('fb').addEventListener('click',e=>{if(e.target.closest('[data-next]'))load(Math.min(4,mi+1))});
+function load(i){mi=i;const m=M[i];cancelAnimationFrame(anim);anim=null;$('mt').textContent='Mission '+(i+1)+' sur 5 : '+m.t;$('mx').innerHTML=m.x;$('fb').className='fb';
+  ['w_h','w_m','w_f'].forEach(w=>$(w).classList.remove('locked'));if(m.set.h!=null)$('r_h').value=m.set.h;if(m.set.m!=null)$('r_m').value=m.set.m;$('fr').checked=!!m.set.f;
+  const q=$('qz');q.innerHTML='';$('go').style.display='';
+  if(m.free){(m.lock||[]).forEach(w=>$(w).classList.add('locked'))}
+  else{['w_h','w_m','w_f'].forEach(w=>$(w).classList.add('locked'));$('go').style.display='none';LABO.stepper(q,$('fb'),m.steps,()=>play(()=>win(m.why)))}
+  dots();ui()}
+$('go').addEventListener('click',()=>play(r=>{const m=M[mi];if(!m.free){fb('info','Vitesse en bas : '+fr(r.vb,2)+' m/s. Il remonte jusqu\'à '+fr(r.hr,2)+' m.');return}
+  if(m.check(r))win('Il remonte à '+fr(r.hr,2)+' m. '+m.why);else fb('ko',m.fail(r))}));
+new ResizeObserver(()=>{if(!anim)ui()}).observe($('cv'));
+stars();ban();load(0);
+}
+</script>
+</body></html>
