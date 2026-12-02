@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entraînement du jour · Labo de sciences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE : un rituel court et rassurant, cinq questions par jour.
+   IDEA : une pile de cartes de révision qui reviennent quand on les a ratées.
+   PICTURE : la carte question au centre, la barre des cinq cartes au-dessus.
+   COLOUR et TYPE : encre sombre et or des étoiles ; Fredoka + Nunito.
+   LAYOUT : une colonne calme, lisible au téléphone. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#14171c);--card:light-dark(#ffffff,#1e232b);--ink:light-dark(#1d2430,#e9edf3);--mute:light-dark(#5d6675,#9aa4b2);--line:light-dark(#e3e0d8,#2e3540);
+--ok:#059669;--okl:light-dark(#e8f8f1,#12302a);--ko:#dc2626;--kol:light-dark(#fdecec,#3a1717);--gold:#f59e0b;--goldl:light-dark(#fff7e6,#3a2c12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif}
+h1,h2,.btn{font-family:Fredoka,Nunito,sans-serif}main{max-width:760px;margin:auto;padding:16px max(5vw,16px) 48px}
+.back{display:inline-block;color:var(--mute);font-weight:700;text-decoration:none;padding:6px 0}h1{margin:4px 0 6px;font-size:clamp(28px,5vw,40px);line-height:1.05}
+.lead{color:var(--mute);margin:0 0 16px}.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.stats div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800}
+.stats small{display:block;color:var(--mute);font-weight:700;font-size:13px}
+.pips{display:flex;gap:6px;margin-bottom:12px}.pips i{flex:1;height:10px;border-radius:6px;background:var(--line)}.pips i.ok{background:var(--ok)}.pips i.ko{background:var(--ko)}.pips i.cur{background:var(--gold)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px}.tag{font-size:13px;font-weight:800;color:var(--mute)}
+.qcard{font-size:19px;font-weight:700;margin:6px 0 4px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-size:16px;cursor:pointer;min-height:44px;background:var(--line);color:var(--ink)}.btn.go{background:var(--ink);color:var(--bg)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.fb{margin-top:12px;border-radius:14px;padding:12px 16px;display:none;border-left:5px solid}.fb.ok{display:block;background:var(--okl);border-color:var(--ok)}.fb.ko{display:block;background:var(--kol);border-color:var(--ko)}
+.foot{color:var(--mute);font-size:14px;margin-top:22px}
+</style>
+</head>
+<body><main>
+<a class="back" href="/">← Labo de sciences</a>
+<h1>Entraînement du jour</h1>
+<p class="lead">5 questions qui mélangent tes chapitres. Une question ratée revient le lendemain ; une question réussie revient plus tard, de plus en plus espacée. C'est ce qui fait retenir sur la durée.</p>
+<div class="stats" id="stats"></div>
+<div class="pips" id="pips" aria-hidden="true"></div>
+<div class="card" id="box"></div>
+<p class="foot">Tout est enregistré sur cet appareil. Pas besoin de tout faire d'un coup : 5 questions par jour suffisent.</p>
+</main>
+<script src="/assets/questions.js"></script>
+<script src="/assets/labo.js"></script>
+<script>
+{
+const L=window.LABO,$=id=>document.getElementById(id),GAP=[1,2,4,7,15],T=L.today();
+const R=L.get('labo-revision',{cards:{},streak:0,last:null});
+const started=Object.keys(LABO_JEUX).filter(j=>L.get(LABO_JEUX[j].cle,null)||(L.get('labo-diag',{})[j]));
+const pool=LABO_Q.filter(q=>!q.d&&(!started.length||started.includes(q.j)));
+const due=pool.filter(q=>R.cards[q.id]&&R.cards[q.id].due<=T).sort((a,b)=>R.cards[a.id].due<R.cards[b.id].due?-1:1);
+const fresh=L.shuffle(pool.filter(q=>!R.cards[q.id]));
+/* mélange des chapitres : on alterne les jeux parmi les nouvelles questions */
+const byJ={};fresh.forEach(q=>(byJ[q.j]=byJ[q.j]||[]).push(q));const mixed=[];let more=true;while(more){more=false;for(const j in byJ){if(byJ[j].length){mixed.push(byJ[j].shift());more=true}}}
+const doneToday=R.last===T&&R.doneToday;let set=doneToday?[]:[...due,...mixed].slice(0,5);set=L.shuffle(set);
+let i=0;const res=[];
+function stats(){const known=Object.values(R.cards).filter(c=>c.box>=4).length;
+  $('stats').innerHTML='<div><small>Série</small>'+(R.streak||0)+' jour'+((R.streak||0)>1?'s':'')+' d\'affilée</div><div><small>À revoir aujourd\'hui</small>'+due.length+'</div><div><small>Bien ancrées</small>'+known+' / '+pool.length+'</div>'}
+function pips(){$('pips').innerHTML=set.map((_,k)=>'<i class="'+(k<res.length?(res[k]?'ok':'ko'):k===i?'cur':'')+'"></i>').join('')}
+function show(){pips();if(!set.length){$('box').innerHTML='<p class="qcard">'+(doneToday?'C\'est fait pour aujourd\'hui. Reviens demain !':'Tout est révisé pour le moment.')+'</p><p>'+(doneToday?'Ta série continue si tu reviens demain.':'Joue à un nouveau chapitre pour débloquer d\'autres questions.')+'</p><p><a class="btn go" href="/" style="display:inline-block;text-decoration:none">Retour aux jeux</a></p>';return}
+  if(i>=set.length){const n=res.filter(Boolean).length;
+    if(R.last!==T){R.streak=(R.last===L.today(-1))?(R.streak||0)+1:1}R.last=T;R.doneToday=true;L.set('labo-revision',R);stats();
+    $('box').innerHTML='<p class="qcard">'+n+' / '+set.length+' aujourd\'hui</p><p>'+(n===set.length?'Parfait ! Ces questions reviendront dans quelques jours pour bien s\'ancrer.':'Les questions ratées reviendront demain. C\'est normal de se tromper : c\'est en se testant qu\'on retient.')+'</p><p>Série : <b>'+R.streak+' jour'+(R.streak>1?'s':'')+'</b> d\'affilée.</p><p><a class="btn go" href="/" style="display:inline-block;text-decoration:none">Retour aux jeux</a></p>';return}
+  const q=set[i];$('box').innerHTML='<div class="tag">'+LABO_JEUX[q.j].nom+' · question '+(i+1)+' sur '+set.length+'</div><div id="q"></div>';
+  L.qcm($('q'),q,{next:i<set.length-1?'Question suivante':'Voir mon bilan',onNext:()=>{i++;show()},onAnswer:ok=>{res.push(ok);const c=R.cards[q.id]||{box:0};
+    c.box=ok?Math.min(5,c.box+1):1;c.due=L.today(GAP[c.box-1]);R.cards[q.id]=c;L.set('labo-revision',R);pips()}})}
+stats();show();
+}
+</script>
+</body></html>

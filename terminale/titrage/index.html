@@ -56,11 +56,13 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10p
 <body>
 <header><div><a class="back" href="/">← Labo de sciences</a><h1>Le titrage acide-base</h1></div><div class="stars" id="stars">★ 0 / 5</div></header>
 <main>
+  <div id="ban"></div>
   <div class="mission"><h2 id="mt"></h2><div class="dots" id="dots"></div><div id="mx"></div><div class="q" id="qz"></div></div>
-  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="stage"><canvas id="cv" role="img" aria-label="Montage de titrage et courbe du pH"></canvas></div>
   <div class="grid">
     <div class="panel"><h3>À la paillasse</h3>
-      <div class="big"><div><small>Volume de soude versé</small><span id="vv">0,0 mL</span></div><div><small>pH-mètre</small><span id="ph">—</span></div></div>
+      <div class="big"><div><small>Volume de soude versé</small><span id="vv">0,0 mL</span></div><div><small>pH-mètre</small><span id="ph">—</span></div><div><small>Couleur du bécher</small><span id="col">incolore</span></div></div>
+      <p class="sr" aria-live="polite" id="live"></p>
       <div class="seg" id="add">
         <button class="btn" data-a="1">+ 1 mL</button><button class="btn" data-a="0.5">+ 0,5 mL</button><button class="btn" data-a="0.1">+ 0,1 mL</button><button class="btn" data-a="undo">Annuler</button><button class="btn" data-a="reset">Vider</button>
       </div>
@@ -72,9 +74,11 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10p
     </div>
     <div class="panel"><h3>Ce que dit la chimie, étape par étape</h3><div id="steps"></div></div>
   </div>
-  <div class="fb" id="fb"></div>
+  <div class="fb" id="fb" role="status" aria-live="polite"></div>
   <p class="foot">Soude de concentration C<sub>B</sub> = 0,100 mol/L dans la burette, V<sub>A</sub> = 10,0 mL d'acide dans le bécher, 25 °C. Zones de virage : hélianthine 3,1 à 4,4 ; BBT 6,0 à 7,6 ; phénolphtaléine 8,2 à 10,0. Le pH affiché est calculé exactement (équilibres et autoprotolyse de l'eau).</p>
 </main>
+<script src="/assets/questions.js"></script>
+<script src="/assets/labo.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -90,17 +94,30 @@ const ACIDS={hcl:{nom:'acide chlorhydrique',f:'H₃O⁺',eq:'H₃O⁺ + HO⁻ �
 const IND={none:null,hel:{n:'hélianthine',a:3.1,b:4.4,c1:[214,48,49],c2:[240,190,40]},bbt:{n:'BBT',a:6.0,b:7.6,c1:[230,200,40],c2:[30,90,200]},php:{n:'phénolphtaléine',a:8.2,b:10.0,c1:[255,255,255],c2:[214,51,132]}};
 function pH(ac,Ca,Vb){const Vt=VA+Vb,cA=Ca*VA/Vt,na=CB*Vb/Vt,Ka=ACIDS[ac].Ka;
   const f=lh=>{const h=10**lh;return h+na-KW/h-(Ka?cA*Ka/(Ka+h):cA)};let lo=-14.5,hi=1;for(let i=0;i<70;i++){const m=(lo+hi)/2;f(m)>0?hi=m:lo=m}return -(lo+hi)/2}
+const ERRV=[{v:0.125,tol:0.006,m:'Tu as calculé C<sub>B</sub> × V<sub>A</sub> ÷ V<sub>E</sub> : c\'est l\'inverse. Chaque concentration va avec SON volume.'},{v:0.8,tol:0.04,m:'Il manque une division : C<sub>A</sub> = 0,100 × 8,0 ÷ 10,0.'},{v:80,tol:4,m:'Les mL se simplifient entre eux : C<sub>A</sub> = 0,100 × 8,0 ÷ 10,0, sans multiplier par 1 000.'},{v:0.008,tol:0.0004,m:'Erreur de puissance de 10 : les deux volumes sont en mL, ils se simplifient.'}];
 const M=[
- {t:'Repère l\'équivalence',ac:'hcl',Ca:0.100,show:true,x:'Dans le bécher : 10,0 mL d\'acide chlorhydrique à 0,100 mol/L. Verse la soude petit à petit (ralentis près du saut de pH !), puis <b>lis le volume à l\'équivalence V<sub>E</sub></b> sur la courbe : c\'est le milieu du saut de pH, là où la dérivée est maximale.',type:'num',ans:10.0,tol:0.3,unit:'mL',ph:'ex. 9,5',
-  why:'Le saut de pH est centré sur <b>V<sub>E</sub> = 10,0 mL</b> : à ce moment, la soude versée a exactement consommé tout l\'acide. Pour un acide fort, le pH vaut 7 à l\'équivalence.'},
- {t:'Trouve la concentration',ac:'hcl',Ca:0.080,show:false,x:'Cette fois, la concentration C<sub>A</sub> de l\'acide chlorhydrique est <b>inconnue</b>. Fais le titrage, lis V<sub>E</sub>, puis <b>calcule C<sub>A</sub></b> (en mol/L) avec la relation d\'équivalence.',type:'num',ans:0.080,tol:0.004,unit:'mol/L',ph:'ex. 0,075',
-  why:'On lit V<sub>E</sub> = 8,0 mL. À l\'équivalence, C<sub>A</sub> × V<sub>A</sub> = C<sub>B</sub> × V<sub>E</sub>, donc C<sub>A</sub> = 0,100 × 8,0 ÷ 10,0 = <b>0,080 mol/L</b>. Les volumes peuvent rester en mL : ils sont au numérateur et au dénominateur.'},
- {t:'Choisis le bon indicateur',ac:'eth',Ca:0.100,show:true,x:'On titre maintenant de l\'<b>acide éthanoïque</b> (acide faible, celui du vinaigre) à 0,100 mol/L. Essaie les trois indicateurs. <b>Lequel faut-il pour repérer l\'équivalence ?</b> Indice : regarde le pH à l\'équivalence.',type:'choice',choices:['Hélianthine (3,1 à 4,4)','BBT (6,0 à 7,6)','Phénolphtaléine (8,2 à 10,0)'],ans:2,
-  why:'Pour un acide faible, le pH à l\'équivalence est basique : environ <b>8,7</b> ici, car il reste la base CH₃COO⁻. Il faut un indicateur dont la zone de virage contient ce pH : la <b>phénolphtaléine</b> (8,2 à 10,0). Le BBT changerait de couleur trop tôt.'},
- {t:'Mesure le pKa',ac:'eth',Ca:0.100,show:true,x:'Toujours l\'acide éthanoïque. À la <b>demi-équivalence</b> (V = V<sub>E</sub> ÷ 2), il y a autant d\'acide CH₃COOH que de base CH₃COO⁻, et alors pH = pKa. Fais le titrage et <b>donne le pKa</b> du couple.',type:'num',ans:4.76,tol:0.15,unit:'',ph:'ex. 4,5',
-  why:'V<sub>E</sub> = 10,0 mL, donc la demi-équivalence est à 5,0 mL. Le pH-mètre y affiche <b>4,76</b> : c\'est le pKa du couple CH₃COOH / CH₃COO⁻.'},
- {t:'L\'équation du titrage',ac:'eth',Ca:0.100,show:true,x:'<b>Quelle est l\'équation de la réaction support</b> du titrage de l\'acide éthanoïque par la soude ? Elle doit être rapide, totale et unique.',type:'choice',choices:['CH₃COOH + HO⁻ → CH₃COO⁻ + H₂O','CH₃COOH + H₂O → CH₃COO⁻ + H₃O⁺','CH₃COO⁻ + H₃O⁺ → CH₃COOH + H₂O'],ans:0,
-  why:'Le réactif titrant est l\'ion hydroxyde HO⁻ de la soude : il arrache un H⁺ à l\'acide. La deuxième équation est la réaction de l\'acide avec l\'eau (pas un titrage), la troisième se passe à l\'envers.'}
+ {t:'Repère l\'équivalence',ac:'hcl',Ca:0.100,show:true,x:'Dans le bécher : 10,0 mL d\'acide chlorhydrique à 0,100 mol/L. Verse la soude petit à petit (ralentis près du saut de pH !), puis lis le volume à l\'équivalence V<sub>E</sub> sur la courbe : c\'est le milieu du saut, là où la dérivée est maximale.',
+  steps:[{p:'Lis V<sub>E</sub> sur la courbe.',type:'num',ans:10.0,tol:0.3,unit:'mL',ph:'ex. 9,5',ok:'V<sub>E</sub> = 10,0 mL, au milieu du saut de pH.',errs:[{v:7,tol:0.3,m:'7 est le pH à l\'équivalence, pas le volume : lis l\'axe horizontal.'}],bad:'Regarde l\'axe horizontal au milieu du saut de pH. Coche « Afficher la dérivée » : son pic tombe pile sur V<sub>E</sub>.'}],
+  why:'À V<sub>E</sub> = 10,0 mL, la soude versée a exactement consommé tout l\'acide. Pour un acide fort, le pH vaut 7 à l\'équivalence.'},
+ {t:'Trouve la concentration',ac:'hcl',Ca:0.080,show:false,x:'Cette fois, la concentration C<sub>A</sub> de l\'acide chlorhydrique est <b>inconnue</b>. Fais le titrage, puis on calcule C<sub>A</sub> en trois étapes.',
+  steps:[{p:'Lis V<sub>E</sub> sur la courbe.',type:'num',ans:8.0,tol:0.3,unit:'mL',ph:'ex. 9,5',ok:'V<sub>E</sub> = 8,0 mL.',errs:[{v:10,tol:0.3,m:'10 mL, c\'était l\'acide de la mission 1. Ici la concentration a changé : fais le titrage et lis le nouveau saut.'}],bad:'Verse la soude jusqu\'à dépasser le saut de pH, puis lis le volume au milieu du saut.'},
+   {p:'Quelle relation écrit-on à l\'équivalence ?',type:'choice',choices:['C<sub>A</sub> × V<sub>A</sub> = C<sub>B</sub> × V<sub>E</sub>','C<sub>A</sub> × V<sub>E</sub> = C<sub>B</sub> × V<sub>A</sub>','C<sub>A</sub> = C<sub>B</sub>'],ans:0,ok:'À l\'équivalence : C<sub>A</sub> × V<sub>A</sub> = C<sub>B</sub> × V<sub>E</sub>.',
+    w:['','Les volumes sont inversés : chaque concentration va avec SON volume (l\'acide avec V<sub>A</sub>, la soude versée avec V<sub>E</sub>).','C\'est vrai seulement si V<sub>E</sub> = V<sub>A</sub>. Ici 8,0 mL ≠ 10,0 mL.']},
+   {p:'Calcule C<sub>A</sub>.',type:'num',ans:0.080,tol:0.004,unit:'mol/L',ph:'ex. 0,075',ok:'C<sub>A</sub> = 0,100 × 8,0 ÷ 10,0 = 0,080 mol/L.',errs:ERRV,bad:'C<sub>A</sub> = C<sub>B</sub> × V<sub>E</sub> ÷ V<sub>A</sub> = 0,100 × 8,0 ÷ 10,0.'}],
+  why:'Les volumes peuvent rester en mL : ils sont au numérateur et au dénominateur, ils se simplifient.'},
+ {t:'Choisis le bon indicateur',ac:'eth',Ca:0.100,show:true,x:'On titre maintenant de l\'<b>acide éthanoïque</b> (acide faible, celui du vinaigre) à 0,100 mol/L. Essaie les trois indicateurs et regarde le pH à l\'équivalence.',
+  steps:[{p:'Quel indicateur faut-il pour repérer l\'équivalence ?',type:'choice',choices:['Hélianthine (3,1 à 4,4)','BBT (6,0 à 7,6)','Phénolphtaléine (8,2 à 10,0)'],ans:2,ok:'La phénolphtaléine vire entre 8,2 et 10,0, et le pH à l\'équivalence vaut 8,7.',
+    w:['L\'hélianthine vire entre 3,1 et 4,4 : elle changerait de couleur dès le début du titrage, bien avant l\'équivalence (pH ≈ 8,7).','Le BBT vire entre 6,0 et 7,6 : il changerait de couleur avant l\'équivalence, car pour un acide faible le pH à l\'équivalence est basique (≈ 8,7), pas 7.','']}],
+  why:'Pour un acide faible, il reste la base CH₃COO⁻ à l\'équivalence : le pH est basique. L\'indicateur doit avoir sa zone de virage autour de ce pH.'},
+ {t:'Mesure le pKa',ac:'eth',Ca:0.100,show:true,x:'Toujours l\'acide éthanoïque. À la <b>demi-équivalence</b>, il y a autant d\'acide CH₃COOH que de base CH₃COO⁻, et alors pH = pKa. On y va en trois étapes.',
+  steps:[{p:'Lis V<sub>E</sub>.',type:'num',ans:10.0,tol:0.3,unit:'mL',ph:'ex. 9,5',ok:'V<sub>E</sub> = 10,0 mL.',bad:'Fais le titrage jusqu\'après le saut de pH, puis lis V<sub>E</sub> au milieu du saut.'},
+   {p:'À quel volume se trouve la demi-équivalence ?',type:'num',ans:5.0,tol:0.1,unit:'mL',ph:'ex. 4,0',ok:'Demi-équivalence : V<sub>E</sub> ÷ 2 = 5,0 mL.',errs:[{v:10,tol:0.1,m:'10 mL, c\'est V<sub>E</sub>. On veut la moitié.'},{v:20,tol:0.1,m:'C\'est le double. On veut la moitié de V<sub>E</sub>.'}],bad:'C\'est la moitié de V<sub>E</sub>.'},
+   {p:'Mets la burette à 5,0 mL (bouton « Vider », puis verse) et lis le pH : c\'est le pKa.',type:'num',ans:4.76,tol:0.15,unit:'',ph:'ex. 4,5',ok:'pKa = 4,76 (couple CH₃COOH / CH₃COO⁻).',errs:[{v:8.73,tol:0.2,m:'8,7 est le pH à l\'équivalence. Le pKa se lit à la demi-équivalence.'},{v:2.88,tol:0.2,m:'2,9 est le pH de départ. Verse jusqu\'à 5,0 mL.'}],bad:'Lis le pH-mètre quand la burette indique exactement 5,0 mL.'}],
+  why:'Le pH-mètre affiche 4,76 à 5,0 mL : c\'est le pKa du couple CH₃COOH / CH₃COO⁻.'},
+ {t:'L\'équation du titrage',ac:'eth',Ca:0.100,show:true,x:'Quelle est l\'équation de la réaction support du titrage de l\'acide éthanoïque par la soude ? Elle doit être rapide, totale et unique.',
+  steps:[{p:'Choisis l\'équation.',type:'choice',choices:['CH₃COOH + HO⁻ → CH₃COO⁻ + H₂O','CH₃COOH + H₂O → CH₃COO⁻ + H₃O⁺','CH₃COO⁻ + H₃O⁺ → CH₃COOH + H₂O'],ans:0,ok:'CH₃COOH + HO⁻ → CH₃COO⁻ + H₂O.',
+    w:['','C\'est la réaction de l\'acide avec l\'eau : elle est limitée et ne fait pas intervenir la soude.','C\'est la réaction inverse d\'un titrage de base par un acide, pas celle-ci.']}],
+  why:'Le réactif titrant est l\'ion hydroxyde HO⁻ de la soude : il arrache un H⁺ à l\'acide.'}
 ];
 let m=0,pts=[[0,0]],V=0,ind='none',lastAdd=[];
 const cur=()=>M[m];
@@ -147,26 +164,22 @@ function steps(){const c=cur(),A=ACIDS[c.ac],nB=CB*V/1000,VE=c.Ca*VA/CB,p=measur
   +stp(4,'Où en est-on ?',c.show?where:'Repère toi-même le saut de pH : c\'est là que se trouve l\'équivalence.')
   +stp(5,'La relation d\'équivalence','Au moment de l\'équivalence, n(acide au départ) = n(HO⁻ versés) :<br><span class="eq">C<sub>A</sub> × V<sub>A</sub> = C<sub>B</sub> × V<sub>E</sub></span>'+(c.show?' donc V<sub>E</sub> = '+fr(VE,1)+' mL ici.':' On en tire C<sub>A</sub> = C<sub>B</sub> × V<sub>E</sub> ÷ V<sub>A</sub>.'))
   +stp(6,'Le pH',A.Ka?'Acide faible : au départ le pH n\'est pas très bas (il réagit peu avec l\'eau). À la <b>demi-équivalence</b>, autant d\'acide que de base : <b>pH = pKa</b>. À l\'équivalence il reste la base CH₃COO⁻, le pH est basique.':'Acide fort : il est totalement dissocié, le pH part de 1. À l\'équivalence il ne reste que de l\'eau salée : <b>pH = 7</b>.')}
-function ui(){$('vv').textContent=fr(V,1)+' mL';$('ph').textContent=fr(measure());document.querySelectorAll('#ind .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===ind));steps();draw()}
+function cname(p){const I=IND[ind];if(!I)return 'incolore (pas d\'indicateur)';const n={hel:['rouge','orange','jaune'],bbt:['jaune','vert','bleu'],php:['incolore','rose pâle','rose']}[ind];return p<I.a?n[0]:p>I.b?n[2]:n[1]}
+function ui(){const p0=measure();$('vv').textContent=fr(V,1)+' mL';$('ph').textContent=fr(p0);$('col').textContent=cname(p0);$('live').textContent='Volume versé '+fr(V,1)+' millilitres, pH '+fr(p0)+', bécher '+cname(p0)+'.';$('cv').setAttribute('aria-label','Titrage : '+fr(V,1)+' mL de soude versés, pH '+fr(p0)+', bécher '+cname(p0)+'. Courbe du pH en fonction du volume avec '+pts.length+' points mesurés.');document.querySelectorAll('#ind .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===ind));steps();draw()}
 function fb(cls,h){const e=$('fb');e.className='fb '+cls;e.innerHTML=h}
 function dots(){$('dots').innerHTML=M.map((_,i)=>'<button class="dot'+(save.done[i]?' done':'')+(i===m?' cur':'')+'" data-i="'+i+'" aria-label="Mission '+(i+1)+'">'+(i+1)+'</button>').join('')}
 function load(i){m=i;const c=cur();V=0;pts=[[0,measure()]];lastAdd=[];$('fb').className='fb';$('mt').textContent='Mission '+(i+1)+' sur 5 : '+c.t;$('mx').innerHTML=c.x;
-  $('qz').innerHTML=c.type==='num'?'<input type="text" id="ans" inputmode="decimal" autocomplete="off" placeholder="'+c.ph+'"> <span>'+c.unit+'</span><button class="btn go" data-k="num">Valider</button>'
-   :c.choices.map((t,k)=>'<button class="btn" data-k="'+k+'">'+t+'</button>').join('');dots();ui()}
+  LABO.stepper($('qz'),$('fb'),c.steps,()=>{save.done[m]=1;store();stars();dots();ban();fb('ok',c.why+' <b>★ Mission réussie !</b>'+(m<4?' <button class="btn" data-next="1">Mission suivante</button>':' <b>Toutes les missions sont réussies, bravo !</b>'))});dots();ui()}
+function ban(){$('ban').innerHTML=LABO.banner('titrage',Object.keys(save.done).length)}
 $('add').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
   if(a==='reset'){V=0;pts=[[0,measure()]];lastAdd=[]}else if(a==='undo'){if(lastAdd.length){const d=lastAdd.pop();pts=pts.filter(p=>Math.abs(p[0]-V)>1e-9);V=Math.max(0,Math.round((V-d)*10)/10)}}
   else{const d=+a;if(V+d>20.001){fb('info','La burette est réglée pour 20 mL au maximum : c\'est largement assez pour dépasser l\'équivalence.');return}V=Math.round((V+d)*10)/10;lastAdd.push(d);record()}ui()});
 $('ind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ind=b.dataset.i;ui()});
 $('der').addEventListener('change',draw);
-$('qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=cur();let good;
-  if(b.dataset.k==='num'){const raw=($('ans').value||'').trim().replace(',','.').replace(/\s/g,'');const v=parseFloat(raw);if(isNaN(v)){fb('info','Écris un nombre, par exemple 9,5 ou 0,075.');return}good=Math.abs(v-c.ans)<=c.tol}
-  else good=+b.dataset.k===c.ans;
-  if(good){save.done[m]=1;store();stars();dots();fb('ok',c.why+' <b>★ Mission réussie !</b>'+(m<4?' <button class="btn" data-next="1">Mission suivante</button>':' <b>Toutes les missions sont réussies, bravo !</b>'))}
-  else fb('ko','Pas encore. '+(c.type==='num'?'Vérifie ta lecture sur la courbe (affiche la dérivée pour repérer le pic) et tes unités.':'Observe le pH à l\'équivalence et les zones de virage, puis réessaie.'))});
 $('fb').addEventListener('click',e=>{if(e.target.closest('[data-next]'))load(Math.min(4,m+1))});
 $('dots').addEventListener('click',e=>{const b=e.target.closest('.dot');if(b)load(+b.dataset.i)});
 new ResizeObserver(()=>draw()).observe($('cv'));
-stars();load(0);
+stars();ban();load(0);
 }
 </script>
 </body>

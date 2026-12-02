@@ -87,10 +87,11 @@ input[type=range]{width:100%;height:32px;accent-color:var(--or)}#L2 input[type=r
   <button class="tab" id="t4" role="tab" aria-selected="false">4. Le chrono</button>
 </div>
 <main>
+<div id="ban"></div>
 <!-- ===== NIVEAU 1 ===== -->
 <section class="level on" id="L1">
   <div class="mission"><h2 id="m1t"></h2><div class="dots" id="d1"></div><div id="m1x"></div><div class="q" id="q1"></div></div>
-  <div class="stage"><canvas id="c1"></canvas></div>
+  <div class="stage"><canvas id="c1" role="img" aria-label="Terrain de volley vu de côté, prêt pour le service"></canvas></div>
   <div class="grid">
     <div class="panel"><h3>Réglages du service</h3>
       <div class="ctl" id="w_h"><label for="r_h"><span>Hauteur de frappe h</span> <output id="o_h"></output></label><input type="range" id="r_h" min="1.5" max="3.8" step="0.1" value="3"></div>
@@ -100,13 +101,13 @@ input[type=range]{width:100%;height:32px;accent-color:var(--or)}#L2 input[type=r
     </div>
     <div class="panel"><h3>Ce que dit la physique, étape par étape</h3><div class="read" id="rd1"></div></div>
   </div>
-  <div class="fb" id="fb1"></div>
+  <div class="fb" id="fb1" role="status" aria-live="polite"></div>
 <p class="foot">Terrain : filet de 2,4 m à 9 m du serveur, fin du terrain à 18 m, g = 9,8 N/kg, rayon du ballon et frottements négligés.</p>
 </section>
 <!-- ===== NIVEAU 2 ===== -->
 <section class="level" id="L2">
   <div class="mission"><h2 id="m2t"></h2><div class="dots" id="d2"></div><div id="m2x"></div><div class="q" id="q2"></div></div>
-  <div class="stage"><canvas id="c2"></canvas></div>
+  <div class="stage"><canvas id="c2" role="img" aria-label="Condensateur à plaques parallèles, prêt pour le lancer"></canvas></div>
   <div class="grid">
     <div class="panel"><h3>Réglages du condensateur</h3>
       <div class="ctl" id="w_p"><label>Particule</label><div class="seg" id="seg_p">
@@ -119,13 +120,13 @@ input[type=range]{width:100%;height:32px;accent-color:var(--or)}#L2 input[type=r
     </div>
     <div class="panel"><h3>Ce que dit la physique, étape par étape</h3><div class="read" id="rd2"></div></div>
   </div>
-  <div class="fb" id="fb2"></div>
+  <div class="fb" id="fb2" role="status" aria-live="polite"></div>
 <p class="foot">Condensateur : plaques de L = 10 cm écartées de d = 4,0 cm, particule entrant au milieu, e = 1,6 × 10<sup>−19</sup> C.</p>
 </section>
 <!-- ===== NIVEAU 3 ===== -->
 <section class="level" id="L3">
   <div class="mission"><h2 id="m3t"></h2><div class="dots" id="d3"></div><div id="m3x"></div></div>
-  <div class="stage"><canvas id="c3"></canvas></div>
+  <div class="stage"><canvas id="c3" role="img" aria-label="Schéma de la situation et des forces choisies"></canvas></div>
   <div class="grid">
     <div class="panel"><h3>Pour chaque force : dans quel sens ? (ou « aucune »)</h3><div id="rows3"></div><div class="q"><button class="btn go" id="go3">Vérifier</button></div></div>
     <div class="panel"><h3>Comment trouver les forces</h3><div class="read">
@@ -134,7 +135,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--or)}#L2 input[type=r
       <div class="st"><span class="n">3</span><div><p class="k">Les actions à distance</p><p>Entre deux plaques chargées : la force électrique F = q E. Positive : sens du champ (vers la plaque −). Négative : sens inverse (vers la plaque +).</p></div></div>
     </div></div>
   </div>
-  <div class="fb" id="fb3"></div>
+  <div class="fb" id="fb3" role="status" aria-live="polite"></div>
 </section>
 <!-- ===== NIVEAU 4 ===== -->
 <section class="level" id="L4">
@@ -142,6 +143,8 @@ input[type=range]{width:100%;height:32px;accent-color:var(--or)}#L2 input[type=r
   <div class="panel" id="quiz4"></div>
 </section>
 </main>
+<script src="/assets/questions.js"></script>
+<script src="/assets/labo.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -152,6 +155,7 @@ const probe=document.createElement('i');probe.style.display='none';document.body
 const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
 let save={done:{}};try{save=JSON.parse(localStorage.getItem('labo-meca'))||save}catch(e){}
 const store=()=>{try{localStorage.setItem('labo-meca',JSON.stringify(save))}catch(e){}};
+const ban=()=>{$('ban').innerHTML=LABO.banner('meca',Object.keys(save.done).length)};
 const stars=()=>{const n=Object.keys(save.done).length+Math.min(5,Math.floor((save.best||0)/2));$('stars').textContent='★ '+n+' / 20'};
 function fit(c){const r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;c.width=r.width*k;c.height=r.height*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);return [g,r.width,r.height]}
 function arrow(g,x1,y1,x2,y2,col,w=3,lab){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
@@ -166,10 +170,17 @@ const G=9.8,NET=9,H=2.4,END=18;
 const M1=[
  {t:'Marque un point',x:'Règle la hauteur, la vitesse et l\'angle comme tu veux, puis sers. Le ballon doit passer au-dessus du filet et retomber dans le terrain adverse.',type:'free',check:r=>r.out==='point'},
  {t:'Le service smashé',x:'Frappe à <b>h = 3,5 m</b>, ballon lancé <b>horizontalement</b> (α = 0°). Seule la vitesse est réglable. Trop lent : filet. Trop rapide : dehors. Trouve la fenêtre.',type:'free',lock:{h:3.5,a:0},check:r=>r.out==='point'},
- {t:'Prédiction : le filet',x:'h = 3,2 m, v<sub>0</sub> = 20 m/s, α = 0°. Calcule y au niveau du filet avec y = −g x²/(2 v<sub>0</sub>²) + h. <b>Le ballon passe-t-il le filet ?</b>',type:'choice',set:{h:3.2,v:20,a:0},choices:['Oui, il passe','Non, il touche le filet'],ans:1,
-  why:'Au filet : y = 3,2 − 9,8 × 9² / (2 × 20²) = 3,2 − 0,99 ≈ <b>2,21 m</b>, moins que 2,4 m : filet !'},
- {t:'Prédiction : le point de chute',x:'h = 2,5 m, v<sub>0</sub> = 12 m/s, α = 20°. Le ballon passe le filet. <b>À quelle distance du serveur retombe-t-il ?</b> (en m, à 0,5 m près). Indice : résous y(t) = 0, puis calcule x(t).',type:'num',set:{h:2.5,v:12,a:20},ans:14.06,tol:.5,
-  why:'v<sub>0x</sub> = 12 cos 20° ≈ 11,28 m/s et v<sub>0y</sub> = 12 sin 20° ≈ 4,10 m/s. y(t) = −4,9 t² + 4,10 t + 2,5 = 0 donne t ≈ 1,25 s, donc x = 11,28 × 1,25 ≈ <b>14,1 m</b>.'},
+ {t:'Prédiction : le filet',x:'h = 3,2 m, v<sub>0</sub> = 20 m/s, α = 0°. Calcule y au niveau du filet avec y = −g x²/(2 v<sub>0</sub>²) + h.',type:'steps',set:{h:3.2,v:20,a:0},
+  steps:[{p:'Calcule la hauteur du ballon quand il arrive au filet (x = 9 m).',type:'num',ans:2.21,tol:0.06,unit:'m',ph:'ex. 2,5',ok:'y = 3,2 − 9,8 × 9² ÷ (2 × 20²) ≈ 2,21 m.',
+    errs:[{v:0.99,tol:0.05,m:'0,99 m, c\'est de combien le ballon est descendu. Il faut le retirer à la hauteur de départ h = 3,2 m.'},{v:4.19,tol:0.06,m:'Le terme −g x²/(2 v<sub>0</sub>²) est négatif : le ballon descend, il faut soustraire.'},{v:3.09,tol:0.04,m:'Il manque le carré sur x : x² = 81.'}],bad:'y = h − g x² ÷ (2 v<sub>0</sub>²), avec x = 9 et v<sub>0</sub> = 20.'},
+   {p:'Le ballon passe-t-il le filet (2,4 m) ?',type:'choice',choices:['Oui, il passe','Non, il touche le filet'],ans:1,ok:'2,21 m < 2,4 m : il touche le filet.',w:['Compare ta hauteur de 2,21 m à celle du filet, 2,4 m.','']}],
+  why:'Le ballon est trop bas au niveau du filet : il aurait fallu frapper plus fort ou plus haut.'},
+ {t:'Prédiction : le point de chute',x:'h = 2,5 m, v<sub>0</sub> = 12 m/s, α = 20°. Le ballon passe le filet. Où retombe-t-il ? On y va en quatre étapes.',type:'steps',set:{h:2.5,v:12,a:20},
+  steps:[{p:'Calcule la vitesse horizontale v<sub>0x</sub> = v<sub>0</sub> cos α.',type:'num',ans:11.28,tol:0.1,unit:'m/s',ph:'ex. 10,5',ok:'v<sub>0x</sub> = 12 × cos 20° ≈ 11,28 m/s.',errs:[{v:4.10,tol:0.1,m:'4,10 m/s, c\'est v<sub>0</sub> sin α, la partie verticale. Ici on veut le cosinus.'},{v:4.88,tol:0.1,m:'Ta calculatrice est en radians : passe-la en degrés.'}],bad:'v<sub>0x</sub> = 12 × cos 20°, calculatrice en degrés.'},
+   {p:'Calcule la vitesse verticale de départ v<sub>0y</sub> = v<sub>0</sub> sin α.',type:'num',ans:4.10,tol:0.06,unit:'m/s',ph:'ex. 3,5',ok:'v<sub>0y</sub> = 12 × sin 20° ≈ 4,10 m/s.',errs:[{v:11.28,tol:0.1,m:'C\'est v<sub>0x</sub>. Pour la verticale, c\'est le sinus.'},{v:10.95,tol:0.1,m:'Ta calculatrice est en radians : passe-la en degrés.'}],bad:'v<sub>0y</sub> = 12 × sin 20°.'},
+   {p:'y(t) = −4,9 t² + 4,10 t + 2,5. Résous y(t) = 0 : à quel instant le ballon touche-t-il le sol ?',type:'num',ans:1.25,tol:0.05,unit:'s',ph:'ex. 1,1',ok:'t ≈ 1,25 s (on garde la solution positive).',errs:[{v:0.42,tol:0.04,m:'0,42 s, c\'est l\'instant du sommet (v<sub>y</sub> = 0), pas celui du sol (y = 0).'},{v:-0.41,tol:0.05,m:'C\'est l\'autre racine, négative : un temps négatif n\'a pas de sens ici.'}],bad:'Discriminant : Δ = 4,10² + 4 × 4,9 × 2,5, puis t = (4,10 + √Δ) ÷ 9,8.'},
+   {p:'Calcule la distance x = v<sub>0x</sub> × t.',type:'num',ans:14.1,tol:0.4,unit:'m',ph:'ex. 12',ok:'x = 11,28 × 1,25 ≈ 14,1 m.',errs:[{v:5.1,tol:0.3,m:'Tu as utilisé v<sub>0y</sub> : la distance horizontale se calcule avec v<sub>0x</sub>.'}],bad:'x = 11,28 × 1,25.'}],
+  why:'Le ballon retombe à 14,1 m du serveur, dans le terrain (avant 18 m).'},
  {t:'Le lob',x:'Frappe à <b>h = 2,0 m</b> avec un angle d\'<b>au moins 30°</b> et marque le point : la balle doit monter haut puis retomber dans le terrain.',type:'free',lock:{h:2.0},check:(r,p)=>r.out==='point'&&p.a>=30,fail:(r,p)=>p.a<30?'L\'angle doit être d\'au moins 30° pour un lob.':null}
 ];
 let m1=0,anim1=null,last1=null;
@@ -207,21 +218,17 @@ const msg1={point:'Point ! Le ballon passe le filet et retombe dans le terrain.'
 function setP1(o){if(o.h!=null)$('r_h').value=o.h;if(o.v!=null)$('r_v').value=o.v;if(o.a!=null)$('r_a').value=o.a;ui1()}
 function ui1(){const p=P1();$('o_h').textContent=fr(p.h,1)+' m';$('o_v').textContent=fr(p.v,1)+' m/s';$('o_a').textContent=p.a+'°';if(!anim1){last1=null;draw1(p,null,0);read1(p,null)}}
 function shoot1(after){const p=P1(),r=sim1(p);last1={p,r};cancelAnimationFrame(anim1);const T=Math.max(.9,Math.min(2.2,r.tend*.9)),t0=performance.now();
-  const step=n=>{const k=(n-t0)/1000/T;draw1(p,r,Math.min(1,k)*r.tend);if(k<1)anim1=requestAnimationFrame(step);else{anim1=null;read1(p,r);after&&after(p,r)}};
+  const step=n=>{const k=(n-t0)/1000/T;draw1(p,r,Math.min(1,k)*r.tend);if(k<1)anim1=requestAnimationFrame(step);else{anim1=null;read1(p,r);$('c1').setAttribute('aria-label','Service : h = '+fr(p.h,1)+' m, v0 = '+fr(p.v,1)+' m/s, angle '+p.a+' degrés. '+msg1[r.out]+(r.out==='point'||r.out==='dehors'?' Il retombe à '+fr(r.xl,1)+' m.':''));after&&after(p,r)}};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw1(p,r,r.tend);read1(p,r);after&&after(p,r)}else anim1=requestAnimationFrame(step)}
-function win(key,el,html){save.done[key]=1;store();stars();const lv=key[0]==='v'?1:key[0]==='c'?2:3,i=+key.slice(1);
+function win(key,el,html){save.done[key]=1;store();stars();ban();const lv=key[0]==='v'?1:key[0]==='c'?2:3,i=+key.slice(1);
   fb(el,'ok',html+' <b>★ Mission réussie !</b>'+(i<4?' <button class="btn" data-next="'+lv+'">Mission suivante</button>':' <b>Niveau terminé, bravo !</b>'));renderDots()}
 ['fb1','fb2','fb3'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-next]');if(!b)return;b.dataset.next==='1'?load1(Math.min(4,m1+1)):b.dataset.next==='2'?load2(Math.min(4,m2+1)):load3(Math.min(4,m3+1))}));
 function load1(i){m1=i;const m=M1[i];$('m1t').textContent='Mission '+(i+1)+' sur 5 : '+m.t;$('m1x').innerHTML=m.x;$('fb1').className='fb';
   ['w_h','w_v','w_a'].forEach(w=>$(w).classList.remove('locked'));$('go1').style.display='';const q=$('q1');q.innerHTML='';
   if(m.lock){setP1(m.lock);if(m.lock.h!=null)$('w_h').classList.add('locked');if(m.lock.a!=null)$('w_a').classList.add('locked')}
   if(m.set){setP1(m.set);['w_h','w_v','w_a'].forEach(w=>$(w).classList.add('locked'));$('go1').style.display='none';
-    if(m.type==='choice')q.innerHTML=m.choices.map((c,k)=>'<button class="btn" data-k="'+k+'">'+c+'</button>').join('');
-    else q.innerHTML='<input type="text" id="ans1" inputmode="decimal" autocomplete="off" placeholder="en m"><button class="btn" data-k="num">Valider</button>'}
+    LABO.stepper(q,$('fb1'),m.steps,()=>shoot1(()=>win('v'+m1,$('fb1'),m.why)))}
   renderDots();ui1()}
-$('q1').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=M1[m1];let good;
-  if(b.dataset.k==='num'){const v=parseFloat(($('ans1').value||'').replace(',','.'));if(isNaN(v)){fb($('fb1'),'info','Écris un nombre (par exemple 12,5).');return}good=Math.abs(v-m.ans)<=m.tol}else good=+b.dataset.k===m.ans;
-  shoot1(()=>{good?win('v'+m1,$('fb1'),m.why):fb($('fb1'),'ko','Pas tout à fait. '+m.why+' Regarde l\'animation, puis réessaie.')})});
 $('go1').addEventListener('click',()=>shoot1((p,r)=>{const m=M1[m1];if(m.type!=='free')return;
   if(m.check(r,p))win('v'+m1,$('fb1'),msg1[r.out]);else{const f=m.fail&&m.fail(r,p);fb($('fb1'),'ko',(f||msg1[r.out])+(r.out==='filet'||r.out==='court'?' Augmente la vitesse, l\'angle ou la hauteur.':r.out==='dehors'?' Diminue la vitesse ou l\'angle.':''))}}));
 ['r_h','r_v','r_a'].forEach(id=>$(id).addEventListener('input',()=>{cancelAnimationFrame(anim1);anim1=null;ui1()}));
@@ -236,12 +243,16 @@ const M2=[
  {t:'Fais sortir le proton',x:'Avec une tension d\'<b>au moins 100 V</b>, règle la vitesse pour que le proton traverse les plaques sans les toucher.',type:'free',lock:{p:'proton'},check:r=>r.exit&&r.U>=100,fail:r=>r.U<100?'Mets au moins 100 V.':null},
  {t:'Le piège du signe',x:'Dévie l\'<b>électron vers le BAS</b> et fais-le sortir des plaques (déviation d\'au moins 2 mm). Réfléchis : vers quelle plaque est attirée une charge négative ?',type:'free',lock:{p:'electron'},check:r=>r.exit&&r.y<-0.002,
   fail:r=>r.y>0?'L\'électron est négatif : la force est de sens opposé à E, il est attiré par la plaque +. Pour qu\'il descende, mets la plaque + en bas.':null},
- {t:'Prédiction : l\'ion Xe²⁺',x:'Ion Xe²⁺ (q = +2e, m = 2,18 × 10<sup>−25</sup> kg), U = 200 V, plaque + en haut, v<sub>0</sub> = 4,0 × 10<sup>4</sup> m/s. Calcule E = U/d, a = qE/m, t = L/v<sub>0</sub>, puis y = ½ a t². <b>Que se passe-t-il ?</b>',type:'choice',set:{p:'xe',s:'haut',U:200,v:4e4},
-  choices:['Dévié vers le haut, il sort','Dévié vers le haut, il heurte une plaque','Dévié vers le bas, il sort','Dévié vers le bas, il heurte une plaque'],ans:3,
-  why:'Positif : force dans le sens de E, vers la plaque − (en bas). E = 200/0,04 = 5,0 × 10<sup>3</sup> V/m, a = qE/m ≈ 7,3 × 10<sup>9</sup> m/s², t = 0,10/4,0 × 10<sup>4</sup> = 2,5 × 10<sup>−6</sup> s, y = ½ a t² ≈ <b>2,3 cm</b>, plus que d/2 = 2 cm : il heurte la plaque du bas.'},
- {t:'Prédiction : l\'électron rapide',x:'Électron (q = −e, m = 9,11 × 10<sup>−31</sup> kg), U = 100 V, plaque + en haut, v<sub>0</sub> = 2,0 × 10<sup>7</sup> m/s. <b>Que se passe-t-il ?</b>',type:'choice',set:{p:'electron',s:'haut',U:100,v:2e7},
-  choices:['Dévié vers le haut, il sort','Dévié vers le haut, il heurte une plaque','Dévié vers le bas, il sort','Dévié vers le bas, il heurte une plaque'],ans:0,
-  why:'Négatif : force opposée à E, vers la plaque + (en haut). E = 2,5 × 10<sup>3</sup> V/m, a = eE/m ≈ 4,4 × 10<sup>14</sup> m/s², t = 5,0 × 10<sup>−9</sup> s, y ≈ <b>5,5 mm</b>, moins que 2 cm : il sort, dévié vers le haut.'},
+ {t:'Prédiction : l\'ion Xe²⁺',x:'Ion Xe²⁺ (q = +2e, m = 2,18 × 10<sup>−25</sup> kg), U = 200 V, plaque + en haut, v<sub>0</sub> = 4,0 × 10<sup>4</sup> m/s. On décompose en trois étapes.',type:'steps',set:{p:'xe',s:'haut',U:200,v:4e4},
+  steps:[{p:'Dans quel sens l\'ion est-il dévié ?',type:'choice',choices:['Vers le haut','Vers le bas'],ans:1,ok:'Ion positif : poussé dans le sens de E, vers la plaque − (en bas).',w:['Un ion positif s\'éloigne de la plaque +, qui est en haut.','']},
+   {p:'Calcule son accélération a = q E ÷ m, avec E = U ÷ d = 5,0 × 10<sup>3</sup> V/m (réponse en m/s², écris par exemple 7.3e9).',type:'num',ans:7.34e9,tol:0.2e9,unit:'m/s²',ph:'ex. 1,2e9',ok:'a = 2 × 1,6 × 10<sup>−19</sup> × 5,0 × 10<sup>3</sup> ÷ 2,18 × 10<sup>−25</sup> ≈ 7,3 × 10<sup>9</sup> m/s².',errs:[{v:3.67e9,tol:0.15e9,m:'Tu as pris q = e. Pour Xe²⁺, q = 2e.'}],bad:'a = q E ÷ m avec q = 3,2 × 10<sup>−19</sup> C.'},
+   {p:'En t = L ÷ v<sub>0</sub> = 2,5 × 10<sup>−6</sup> s, il descend de y = ½ a t². Que se passe-t-il ?',type:'choice',choices:['Il sort des plaques','Il heurte la plaque du bas'],ans:1,ok:'y = ½ × 7,3 × 10<sup>9</sup> × (2,5 × 10<sup>−6</sup>)² ≈ 2,3 cm, plus que d ÷ 2 = 2 cm : il heurte la plaque du bas.',w:['Calcule y = ½ a t² : on trouve 2,3 cm, et il entre au milieu, à 2 cm de chaque plaque.','']}],
+  why:'Positif, poussé vers la plaque −, et trop lent pour traverser : il heurte la plaque du bas.'},
+ {t:'Prédiction : l\'électron rapide',x:'Électron (q = −e, m = 9,11 × 10<sup>−31</sup> kg), U = 100 V, plaque + en haut, v<sub>0</sub> = 2,0 × 10<sup>7</sup> m/s.',type:'steps',set:{p:'electron',s:'haut',U:100,v:2e7},
+  steps:[{p:'Dans quel sens l\'électron est-il dévié ?',type:'choice',choices:['Vers le haut','Vers le bas'],ans:0,ok:'Négatif : force opposée à E, il est attiré par la plaque +, en haut.',w:['','C\'est le piège du signe : l\'électron est négatif, la force est opposée au champ.']},
+   {p:'Avec a = e E ÷ m ≈ 4,4 × 10<sup>14</sup> m/s² et t = L ÷ v<sub>0</sub> = 5,0 × 10<sup>−9</sup> s, calcule la déviation y = ½ a t² en mm.',type:'num',ans:5.5,tol:0.3,unit:'mm',ph:'ex. 3,2',ok:'y = ½ × 4,4 × 10<sup>14</sup> × (5,0 × 10<sup>−9</sup>)² ≈ 5,5 mm.',errs:[{v:11,tol:0.4,m:'Tu as oublié le ½.'},{v:0.0055,tol:0.0003,m:'C\'est en mètres : convertis en mm (× 1 000).'}],bad:'y = ½ × a × t², puis conversion en mm.'},
+   {p:'Sort-il des plaques (il entre à 2 cm de chacune) ?',type:'choice',choices:['Oui, il sort','Non, il heurte une plaque'],ans:0,ok:'5,5 mm < 2 cm : il sort, dévié vers le haut.',w:['','5,5 mm est bien moins que 20 mm.']}],
+  why:'L\'électron est très léger mais très rapide : il traverse avant d\'atteindre la plaque.'},
  {t:'Touche la plaque du haut',x:'Fais heurter la <b>plaque du HAUT</b> par l\'ion Xe²⁺. Choisis bien le côté de la plaque +, la tension et la vitesse.',type:'free',lock:{p:'xe'},check:r=>!r.exit&&r.y>0,
   fail:r=>r.y<0?'L\'ion est positif : il est attiré par la plaque −. Pour qu\'il monte, la plaque − doit être en haut, donc la plaque + en bas.':'Il sort encore : augmente la tension ou diminue la vitesse.'}
 ];
@@ -275,7 +286,7 @@ function ui2(){document.querySelectorAll('#seg_p button').forEach(b=>b.setAttrib
   $('o_u').textContent=$('r_u').value+' V';$('o_v0').innerHTML=sci(v0of())+' m/s';if(!anim2){draw2(null,0);read2(null)}}
 function set2(o){if(o.p){st.p=o.p}if(o.s)st.s=o.s;if(o.U!=null)$('r_u').value=o.U;if(o.v){$('r_v0').value=sl0(o.v);st.vfix=o.v}ui2()}
 function shoot2(after){const r=sim2();cancelAnimationFrame(anim2);const t0=performance.now(),T=1.6;
-  const step=n=>{const k=(n-t0)/1000/T;draw2(r,Math.min(1,k)*r.tend);if(k<1)anim2=requestAnimationFrame(step);else{anim2=null;read2(r);after&&after(r)}};
+  const step=n=>{const k=(n-t0)/1000/T;draw2(r,Math.min(1,k)*r.tend);if(k<1)anim2=requestAnimationFrame(step);else{anim2=null;read2(r);$('c2').setAttribute('aria-label',(r.U===0?'Pas de tension, la particule va tout droit.':r.exit?'La particule sort des plaques, déviée de '+fr(Math.abs(r.ye)*1000,1)+' mm vers le '+(r.ye>0?'haut':'bas')+'.':'La particule heurte la plaque du '+(r.ay>0?'haut':'bas')+'.'));after&&after(r)}};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw2(r,r.tend);read2(r);after&&after(r)}else anim2=requestAnimationFrame(step)}
 function explain2(r){if(r.U===0)return 'Sans tension, pas de champ : la particule va tout droit.';const pos=r.P.q>0;
   return 'Le champ va de la plaque + vers la plaque −. '+r.P.n[0].toUpperCase()+r.P.n.slice(1)+' est '+(pos?'positif : la force est dans le sens de E, il va vers la plaque −.':'négatif : la force est de sens opposé à E, il va vers la plaque +.')}
@@ -283,10 +294,8 @@ function load2(i){m2=i;st.vfix=null;const m=M2[i];$('m2t').textContent='Mission 
   ['w_p','w_s','w_u','w_v0'].forEach(w=>$(w).classList.remove('locked'));$('go2').style.display='';const q=$('q2');q.innerHTML='';
   if(m.lock){set2(m.lock);$('w_p').classList.add('locked')}
   if(m.set){set2(m.set);['w_p','w_s','w_u','w_v0'].forEach(w=>$(w).classList.add('locked'));$('go2').style.display='none';
-    q.innerHTML=m.choices.map((c,k)=>'<button class="btn" data-k="'+k+'">'+c+'</button>').join('')}
+    LABO.stepper(q,$('fb2'),m.steps,()=>shoot2(()=>win('c'+m2,$('fb2'),m.why)))}
   renderDots();ui2()}
-$('q2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=M2[m2],good=+b.dataset.k===m.ans;
-  shoot2(()=>{good?win('c'+m2,$('fb2'),m.why):fb($('fb2'),'ko','Pas tout à fait. '+m.why+' Réessaie.')})});
 $('go2').addEventListener('click',()=>shoot2(r=>{const m=M2[m2];if(m.type!=='free')return;
   if(m.check(r))win('c'+m2,$('fb2'),explain2(r));else{const f=m.fail&&m.fail(r);fb($('fb2'),'ko',(f||explain2(r))+(f?'':r.exit?' Elle sort des plaques.':' Elle heurte une plaque.'))}}));
 $('seg_p').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.p=b.dataset.p;st.vfix=null;$('r_v0').value=50;ui2()});
@@ -297,15 +306,15 @@ $('seg_s').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 const DIRS={u:[0,1,'↑'],ur:[1,1,'↗'],r:[1,0,'→'],dr:[1,-1,'↘'],d:[0,-1,'↓'],dl:[-1,-1,'↙'],l:[-1,0,'←'],ul:[-1,1,'↖']};
 const FN={P:'Poids P',R:'Réaction R',f:'Frottements f',F:'Force électrique F'};
 const M3=[
- {t:'Le ballon en vol',x:'Le ballon de volley vole vers la droite, au-dessus du filet. On néglige l\'action de l\'air.',scene:'ball',ans:{P:'d',R:'0',f:'0',F:'0'},
+ {t:'Le ballon en vol',x:'Le ballon de volley vole vers la droite, au-dessus du filet. On néglige l\'action de l\'air.',scene:'ball',ans:{P:'d',R:'0',f:'0',F:'0'},hint:{R:'rien ne touche le ballon en vol, donc pas de réaction.',f:'on néglige l\'air ici, donc pas de frottements.'},
   why:'En vol, rien ne touche le ballon : pas de réaction, et l\'air est négligé. Il ne reste que le poids, vers le bas. C\'est la « chute libre ».'},
- {t:'La voiture qui freine',x:'Une voiture roule vers la droite sur une route horizontale et freine.',scene:'car',ans:{P:'d',R:'u',f:'l',F:'0'},
+ {t:'La voiture qui freine',x:'Une voiture roule vers la droite sur une route horizontale et freine.',scene:'car',ans:{P:'d',R:'u',f:'l',F:'0'},hint:{R:'le sol pousse la voiture perpendiculairement à la route, donc vers le haut.',f:'la voiture va vers la droite : les frottements la freinent, vers la gauche.'},
   why:'Poids vers le bas, réaction du sol perpendiculaire à la route donc vers le haut, frottements à l\'opposé du mouvement donc vers la gauche.'},
- {t:'La bille sur la pente',x:'Une bille descend une pente (inclinée à 45°) vers la droite, freinée par des frottements.',scene:'slope',ans:{P:'d',R:'ur',f:'ul',F:'0'},
+ {t:'La bille sur la pente',x:'Une bille descend une pente (inclinée à 45°) vers la droite, freinée par des frottements.',scene:'slope',ans:{P:'d',R:'ur',f:'ul',F:'0'},hint:{P:'même sur une pente, le poids reste vertical, vers le bas.',R:'perpendiculaire à la pente, pas verticale : ↗.',f:'le long de la pente, à l\'opposé du mouvement : ↖.'},
   why:'Le poids reste vertical vers le bas, même sur une pente. La réaction est perpendiculaire à la pente (↗). Les frottements remontent la pente, à l\'opposé du mouvement (↖).'},
- {t:'Le proton entre les plaques',x:'Un proton traverse un condensateur dont la plaque + est en haut.',scene:'plates',top:'+',ans:{P:'0',R:'0',f:'0',F:'d'},
+ {t:'Le proton entre les plaques',x:'Un proton traverse un condensateur dont la plaque + est en haut.',scene:'plates',top:'+',ans:{P:'0',R:'0',f:'0',F:'d'},hint:{P:'le poids d\'un proton est des milliards de fois plus petit que la force électrique : on choisit « aucune ».',F:'positif : il est poussé vers la plaque −, qui est en bas.'},
   why:'Le champ va de + (haut) vers − (bas). Le proton est positif : force dans le sens du champ, vers le bas. Son poids est des milliards de fois plus petit : on le néglige.'},
- {t:'L\'électron entre les plaques',x:'Un électron traverse un condensateur dont la plaque + est en bas.',scene:'plates',top:'−',ans:{P:'0',R:'0',f:'0',F:'d'},
+ {t:'L\'électron entre les plaques',x:'Un électron traverse un condensateur dont la plaque + est en bas.',scene:'plates',top:'−',ans:{P:'0',R:'0',f:'0',F:'d'},hint:{P:'le poids d\'un électron est négligeable devant la force électrique : « aucune ».',F:'négatif : il est attiré par la plaque +, qui est en bas.'},
   why:'L\'électron est négatif : il est attiré par la plaque +, qui est en bas. Force vers le bas. Son poids est négligeable.'}
 ];
 let m3=0,pick3={},checked3=false;
@@ -324,48 +333,23 @@ function draw3(){const c=$('c3');if(!c.offsetParent)return;const [g,W,H]=fit(c),
     g.fillStyle=m3===3?'#dc2626':'#2563eb';g.beginPath();g.arc(cx,cy,9,0,7);g.fill();g.fillStyle=css('--ink');g.font='700 13px Nunito';g.fillText(m3===3?'proton':'électron',cx+14,cy+4)}
   const cols={P:'#2563eb',R:'#059669',f:'#dc2626',F:'#ea580c'};
   Object.keys(FN).forEach(k=>{const d=checked3?m.ans[k]:pick3[k];if(!d||d==='0')return;const [vx,vy]=DIRS[d],n=Math.hypot(vx,vy),Lg=70;arrow(g,ox,oy,ox+vx/n*Lg,oy-vy/n*Lg,cols[k],3,k)})}
+function lab3(){const ks=Object.keys(FN).filter(k=>pick3[k]&&pick3[k]!=='0');$('c3').setAttribute('aria-label',M3[m3].x.replace(/<[^>]+>/g,'')+' Forces dessinées : '+(ks.length?ks.map(k=>FN[k]+' '+DIRS[pick3[k]][2]).join(', '):'aucune')+'.')}
 function load3(i){m3=i;pick3={};checked3=false;const m=M3[i];$('m3t').textContent='Mission '+(i+1)+' sur 5 : '+m.t;$('m3x').innerHTML=m.x;$('fb3').className='fb';rows3();renderDots();draw3()}
-$('rows3').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.parentNode.dataset.f;pick3[f]=b.dataset.d;checked3=false;rows3();draw3()});
+$('rows3').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.parentNode.dataset.f;pick3[f]=b.dataset.d;checked3=false;rows3();draw3();lab3()});
 $('go3').addEventListener('click',()=>{const m=M3[m3],ks=Object.keys(FN);if(ks.some(k=>!pick3[k])){fb($('fb3'),'info','Choisis une réponse pour chaque force (un sens, ou « aucune »).');return}
   const bad=ks.filter(k=>pick3[k]!==m.ans[k]);ks.forEach(k=>$('fr_'+k).classList.add(bad.includes(k)?'bad':'good'));
-  if(!bad.length){checked3=true;draw3();win('f'+m3,$('fb3'),m.why)}else fb($('fb3'),'ko','À revoir : '+bad.map(k=>FN[k]).join(', ')+'. Corrige les lignes en rouge et vérifie à nouveau.')});
+  if(!bad.length){checked3=true;draw3();win('f'+m3,$('fb3'),m.why)}else fb($('fb3'),'ko','<b>À revoir :</b><br>'+bad.map(k=>'• '+FN[k]+' : '+((m.hint&&m.hint[k])||HINT[k])).join('<br>')+'<br>Corrige les lignes en rouge et vérifie à nouveau.')});
+const HINT={P:'le poids est toujours vertical, vers le bas, sauf s\'il est négligeable devant les autres forces (cas des particules).',R:'une réaction n\'existe que si un support touche l\'objet, et elle est perpendiculaire à ce support.',f:'les frottements n\'existent que s\'il y a contact ou de l\'air non négligé, et ils s\'opposent au mouvement.',F:'la force électrique n\'existe qu\'entre des plaques chargées, pour une particule chargée.'};
 
 /* ================= NIVEAU 4 : CHRONO ================= */
-const QB=[
- ['Un objet en chute libre a une accélération…',['égale à g, vers le bas','nulle','qui dépend de sa masse'],'Seul le poids agit : m g = m a, donc a = g, quelle que soit la masse.'],
- ['La seconde loi de Newton s\'écrit…',['ΣF = m a','ΣF = 0','F = m v'],'La somme des forces est égale à la masse fois l\'accélération.'],
- ['Si les forces se compensent, l\'objet est…',['immobile ou en mouvement rectiligne uniforme','forcément immobile','en train d\'accélérer'],'C\'est le principe d\'inertie : pas besoin de force pour avancer tout droit à vitesse constante.'],
- ['Avec l\'axe y vers le haut, la coordonnée P<sub>y</sub> du poids vaut…',['−m g','+m g','0'],'Le poids va vers le bas, donc dans le sens contraire de l\'axe : signe −.'],
- ['Une force F fait 30° avec l\'axe x. Sa coordonnée F<sub>x</sub> vaut…',['F cos 30°','F sin 30°','F'],'Le côté collé à l\'angle se calcule avec le cosinus.'],
- ['La dérivée de x(t) = 0,75 t² est…',['1,5 t','0,75 t','1,5'],'On multiplie par l\'exposant et on l\'abaisse de 1 : 2 × 0,75 t = 1,5 t.'],
- ['Une primitive de a<sub>y</sub> = −9,8 est…',['−9,8 t + K','−4,9 t²','0'],'La primitive d\'une constante K est K t + constante.'],
- ['Dans y(t) = −4,9 t² + 3 t + 2, la hauteur de départ vaut…',['2 m','3 m','4,9 m'],'À t = 0, il reste seulement le dernier terme : y(0) = 2.'],
- ['Au sommet de la trajectoire…',['v<sub>y</sub> = 0','y = 0','t = 0'],'Au sommet, le ballon ne monte plus et ne descend pas encore : sa vitesse verticale est nulle.'],
- ['Pour savoir où retombe le ballon, on résout…',['y = 0','v<sub>y</sub> = 0','x = 0'],'Au sol, l\'altitude est nulle.'],
- ['Pendant un lancer, la vitesse horizontale v<sub>x</sub>…',['reste constante','augmente','diminue'],'Aucune force horizontale : a<sub>x</sub> = 0, la vitesse horizontale ne change pas.'],
- ['80 km/h en m/s, on…',['divise par 3,6','multiplie par 3,6','divise par 1 000'],'1 m/s = 3,6 km/h, donc 80 km/h = 80 ÷ 3,6 ≈ 22,2 m/s.'],
- ['L\'énergie cinétique vaut…',['½ m v²','m g y','m v'],'E<sub>c</sub> = ½ m v², liée à la vitesse.'],
- ['Sans frottements, l\'énergie mécanique…',['se conserve','diminue','augmente'],'Elle passe de cinétique à potentielle et inversement, mais le total reste le même.'],
- ['Avec des frottements, l\'énergie mécanique…',['diminue','se conserve','augmente'],'Les frottements en « mangent » une partie : ΔE<sub>m</sub> = travail des frottements, négatif.'],
- ['Entre deux plaques, U = 100 V et d = 2 cm. E vaut…',['5 000 V/m','50 V/m','200 V/m'],'E = U ÷ d = 100 ÷ 0,02 = 5 000 V/m. Attention à convertir d en mètres.'],
- ['Le champ électrique entre deux plaques va…',['de la plaque + vers la plaque −','de la plaque − vers la plaque +','parallèlement aux plaques'],'Il est perpendiculaire aux plaques, de + vers −.'],
- ['Un électron entre deux plaques est attiré par…',['la plaque +','la plaque −','aucune plaque'],'Il est négatif : la force est opposée au champ, vers la plaque +.'],
- ['L\'ion O²⁻ porte une charge…',['−2e','+2e','−e'],'Deux électrons en trop : q = −2 × 1,6 × 10<sup>−19</sup> C.'],
- ['Pour montrer que le poids d\'une particule est négligeable, on calcule…',['P ÷ F','P + F','P × F'],'Si P ÷ F est minuscule, le poids ne compte pas devant la force électrique.'],
- ['Dans un condensateur, l\'accélération d\'une particule vaut…',['|q| E ÷ m','m ÷ (q E)','q E m'],'Newton : q E = m a, donc a = q E ÷ m.'],
- ['Théorème de l\'énergie cinétique : E<sub>c</sub>(B) − E<sub>c</sub>(A) = …',['W<sub>AB</sub>, le travail des forces','E<sub>m</sub>','m g h'],'La variation d\'énergie cinétique est égale au travail des forces ; pour la force électrique, W = q U<sub>AB</sub>.']
-];
 let q4=[],i4=0,sc4=0,t4=0,tim4=null;
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function start4(){q4=shuffle(QB).slice(0,10).map(q=>({t:q[0],ok:q[1][0],ch:shuffle(q[1]),why:q[2]}));i4=0;sc4=0;t4=Date.now();show4()}
+function start4(){q4=LABO.shuffle(LABO_Q.filter(q=>q.j==='meca'&&!q.d)).slice(0,10);i4=0;sc4=0;t4=Date.now();show4()}
 function show4(){$('bar4').style.width=(i4*10)+'%';const box=$('quiz4');
   if(i4>=10){const st=Math.min(5,Math.floor(sc4/2)),sec=Math.round((Date.now()-t4)/1000);if(sc4>(save.best||0)){save.best=sc4;store();stars()}
-    box.innerHTML='<p class="qcard">Score : '+sc4+' / 10 en '+sec+' s</p><p>'+'★'.repeat(st)+'☆'.repeat(5-st)+' &nbsp; Meilleur score : '+(save.best||0)+' / 10</p><p>'+(sc4>=8?'Excellent, tu es prêt !':sc4>=5?'Bien ! Relis les explications des erreurs et recommence.':'Pas grave : relis la fiche, puis retente, les questions changent à chaque partie.')+'</p><div class="q"><button class="btn go" id="again4">Rejouer</button></div>';return}
-  const q=q4[i4];box.innerHTML='<div class="qmeta"><span>Question '+(i4+1)+' / 10</span><span>Score : '+sc4+'</span></div><p class="qcard">'+q.t+'</p><div class="choices">'+q.ch.map((c,k)=>'<button class="btn" data-k="'+k+'">'+c+'</button>').join('')+'</div><div class="fb" id="fb4"></div>'}
-$('quiz4').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='again4'){start4();return}if(b.id==='next4'){i4++;show4();return}
-  if(b.dataset.k==null||b.parentNode.dataset.done)return;const q=q4[i4],good=q.ch[+b.dataset.k]===q.ok;b.parentNode.dataset.done=1;
-  b.parentNode.querySelectorAll('button').forEach(x=>{if(q.ch[+x.dataset.k]===q.ok)x.classList.add('right')});if(!good)b.classList.add('wrong');if(good)sc4++;
-  fb($('fb4'),good?'ok':'ko',(good?'Bonne réponse ! ':'Raté. ')+q.why+' <button class="btn" id="next4">'+(i4<9?'Question suivante':'Voir mon score')+'</button>')});
+    box.innerHTML='<p class="qcard">Score : '+sc4+' / 10 en '+sec+' s</p><p>'+'★'.repeat(st)+'☆'.repeat(5-st)+' &nbsp; Meilleur score : '+(save.best||0)+' / 10</p><p>'+(sc4>=8?'Excellent, tu es prêt !':sc4>=5?'Bien ! Relis les explications des erreurs et recommence.':'Pas grave : relis la fiche, puis retente, les questions changent à chaque partie.')+'</p><div class="q"><button class="btn go" id="again4">Rejouer</button></div>';$('again4').addEventListener('click',start4);return}
+  box.innerHTML='<div class="qmeta"><span>Question '+(i4+1)+' / 10</span><span>Score : '+sc4+'</span></div><div id="qq4"></div>';
+  LABO.qcm($('qq4'),q4[i4],{next:i4<9?'Question suivante':'Voir mon score',onNext:()=>{i4++;show4()},onAnswer:ok=>{if(ok)sc4++}})}
 
 /* ================= COMMUN ================= */
 function renderDots(){[['d1',M1,'v',m1],['d2',M2,'c',m2],['d3',M3,'f',m3]].forEach(([id,M,k,cur])=>{$(id).innerHTML=M.map((_,i)=>'<button class="dot'+(save.done[k+i]?' done':'')+(i===cur?' cur':'')+'" data-i="'+i+'" aria-label="Mission '+(i+1)+'">'+(i+1)+'</button>').join('')})}
@@ -376,7 +360,7 @@ const HS=['volley','condensateur','forces','chrono'];
 function tab(n){[1,2,3,4].forEach(i=>{$('t'+i).setAttribute('aria-selected',i===n);$('L'+i).classList.toggle('on',i===n)});if(n===1)ui1();if(n===2)ui2();if(n===3)draw3();try{location.hash=HS[n-1]}catch(e){}}
 [1,2,3,4].forEach(i=>$('t'+i).addEventListener('click',()=>tab(i)));
 const ro=new ResizeObserver(()=>{if(!anim1){last1?draw1(last1.p,last1.r,last1.r.tend):draw1(P1(),null,0)}if(!anim2)draw2(null,0);draw3()});ro.observe($('c1'));ro.observe($('c2'));ro.observe($('c3'));
-stars();load1(0);load2(0);load3(0);start4();tab(Math.max(1,HS.indexOf(location.hash.slice(1))+1));
+stars();ban();load1(0);load2(0);load3(0);start4();tab(Math.max(1,HS.indexOf(location.hash.slice(1))+1));
 }
 </script>
 </body>

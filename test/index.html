@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes tests · Labo de sciences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE : sobre et honnête, on mesure ce qui est retenu.
+   IDEA : un carnet de mesures avant, après et une semaine après.
+   PICTURE : les trois scores côte à côte en barres.
+   COLOUR et TYPE : encre, vert pour les progrès ; Fredoka + Nunito.
+   LAYOUT : une colonne, un bloc par jeu. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#14171c);--card:light-dark(#ffffff,#1e232b);--ink:light-dark(#1d2430,#e9edf3);--mute:light-dark(#5d6675,#9aa4b2);--line:light-dark(#e3e0d8,#2e3540);
+--ok:#059669;--okl:light-dark(#e8f8f1,#12302a);--ko:#dc2626;--kol:light-dark(#fdecec,#3a1717);--gold:#f59e0b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif}
+h1,h2,.btn{font-family:Fredoka,Nunito,sans-serif}main{max-width:760px;margin:auto;padding:16px max(5vw,16px) 48px}
+.back{display:inline-block;color:var(--mute);font-weight:700;text-decoration:none;padding:6px 0}h1{margin:4px 0 6px;font-size:clamp(28px,5vw,40px);line-height:1.05}h2{font-size:21px;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 16px}.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.qcard{font-size:19px;font-weight:700;margin:6px 0 4px}.tag{font-size:13px;font-weight:800;color:var(--mute)}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-size:16px;cursor:pointer;min-height:44px;background:var(--line);color:var(--ink);text-decoration:none;display:inline-block}.btn.go{background:var(--ink);color:var(--bg)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.choices .btn.picked{outline:3px solid var(--gold)}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:6px 0}.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}.muted{color:var(--mute)}
+.corr{margin:8px 0 0;padding-left:1.2em}.corr li{margin:6px 0}.corr .x{color:var(--ko);font-weight:800}.corr .v{color:var(--ok);font-weight:800}
+.fb{margin-top:12px;border-radius:14px;padding:12px 16px;display:none;border-left:5px solid}.fb.ok{display:block;background:var(--okl);border-color:var(--ok)}
+code{font-size:15px;background:var(--bg);padding:4px 8px;border-radius:8px;overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
+<a class="back" href="/">← Labo de sciences</a>
+<div id="app"></div>
+</main>
+<script src="/assets/questions.js"></script>
+<script src="/assets/labo.js"></script>
+<script>
+{
+const L=window.LABO,$=id=>document.getElementById(id),P=new URLSearchParams(location.search),jeu=P.get('jeu'),ph=P.get('p');
+const NOMS={avant:'Test de départ',apres:'Test d\'arrivée',semaine:'Test de rappel (une semaine après)'};
+const D=L.get('labo-diag',{});
+function bilan(){const rows=Object.keys(LABO_JEUX).map(j=>{const d=D[j]||{},J=LABO_JEUX[j];
+  const r=k=>'<div class="row"><span>'+({avant:'Avant',apres:'Après',semaine:'1 semaine après'})[k]+'</span><div class="bar"><i style="width:'+(d[k]?d[k].score*20:0)+'%"></i></div><b>'+(d[k]?d[k].score+'/5':'—')+'</b></div>';
+  const next=!d.avant?'avant':!d.apres?'apres':!d.semaine?'semaine':null;
+  return '<section class="card"><h2>'+J.nom+'</h2>'+r('avant')+r('apres')+r('semaine')+'<p class="muted">'+(next==='avant'?'À faire avant de jouer.':next==='apres'?'À faire une fois toutes les missions réussies.':next==='semaine'?(d.apres&&L.days(d.apres.date,L.today())>=7?'C\'est le moment du test de rappel.':'Test de rappel disponible 7 jours après le test d\'arrivée.'):'Les trois tests sont faits.')+'</p>'+
+    (next&&!(next==='semaine'&&L.days(d.apres.date,L.today())<7)?'<a class="btn go" href="?jeu='+j+'&p='+next+'">'+NOMS[next]+'</a> ':'')+'<a class="btn" href="'+J.url+'">Aller au jeu</a></section>'}).join('');
+  const code=Object.keys(LABO_JEUX).map(j=>{const d=D[j]||{};return j.toUpperCase()+' '+['avant','apres','semaine'].map(k=>d[k]?d[k].score:'-').join('/')}).join(' · ');
+  $('app').innerHTML='<h1>Mes tests</h1><p class="lead">5 questions avant de jouer, les mêmes après, puis une semaine plus tard. Ça mesure ce que tu as vraiment retenu, pas seulement ce que tu as fait.</p>'+rows+
+   '<section class="card"><h2>Envoyer mon bilan à mon prof</h2><p>Copie ce code et envoie-le par message :</p><p><code id="code">'+code+'</code></p><button class="btn go" id="cp">Copier mon bilan</button> <span id="cpok" class="muted" role="status"></span></section>';
+  $('cp').addEventListener('click',()=>{navigator.clipboard.writeText($('code').textContent).then(()=>$('cpok').textContent='Copié !',()=>$('cpok').textContent='Sélectionne le code et copie-le à la main.')})}
+function run(){const J=LABO_JEUX[jeu],qs=LABO_Q.filter(q=>q.d&&q.j===jeu);let i=0;const ans=[];
+  if(ph==='semaine'&&!(D[jeu]&&D[jeu].apres)){location.replace('/test/');return}
+  function show(){if(i>=qs.length){const score=ans.filter(a=>a.ok).length;D[jeu]=D[jeu]||{};D[jeu][ph]={score,date:L.today()};L.set('labo-diag',D);
+      const prev=ph==='apres'&&D[jeu].avant?D[jeu].avant.score:ph==='semaine'&&D[jeu].apres?D[jeu].apres.score:null;
+      $('app').innerHTML='<h1>'+NOMS[ph]+'</h1><section class="card"><p class="qcard">Score : '+score+' / 5'+(prev!=null?' (avant : '+prev+' / 5)':'')+'</p>'+
+       (ph==='avant'?'<p>Merci ! Ne t\'inquiète pas du score : il sert de point de départ. La correction t\'attend dans le jeu, en jouant.</p><a class="btn go" href="'+J.url+'">Commencer le jeu</a>'
+        :'<p>La correction :</p><ol class="corr">'+qs.map((q,k)=>'<li>'+q.t+'<br>'+(ans[k].ok?'<span class="v">Juste.</span> ':'<span class="x">Faux.</span> Bonne réponse : <b>'+q.c[0]+'</b>. '+(q.w[ans[k].i-1]||'')+' ')+q.why+'</li>').join('')+'</ol><a class="btn go" href="/test/">Voir tous mes tests</a>')+'</section>';return}
+    $('app').innerHTML='<h1>'+NOMS[ph]+'</h1><p class="lead">'+J.nom+'. Réponds sans chercher dans ton cours : la correction arrive à la fin'+(ph==='avant'?', en jouant':'')+'.</p><section class="card"><div class="tag">Question '+(i+1)+' sur 5</div><div id="q"></div></section>';
+    L.qcm($('q'),qs[i],{silent:true,onAnswer:(ok,k)=>{ans.push({ok,i:k});setTimeout(()=>{i++;show()},250)}})}
+  show()}
+if(jeu&&LABO_JEUX[jeu]&&NOMS[ph])run();else bilan();
+}
+</script>
+</body></html>

@@ -45,6 +45,9 @@ a.card:hover{border-color:var(--c);transform:translateY(-2px);transition:transfo
 .on .pill{background:var(--c);color:#fff}.soon{opacity:.62}.soon .pill{background:var(--line);color:var(--mute)}
 .st{color:var(--gold);white-space:nowrap}
 .bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.daily{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:26px}
+.dcard{display:block;border-radius:18px;padding:16px 20px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#1d2430,#3b2a63)}.dcard.alt{background:linear-gradient(135deg,#0e7490,#065f46)}
+.dcard h2{margin:2px 0 4px;font-size:24px}.dcard p{margin:0;color:#dfe6f0}.dk{font-weight:800;font-size:13px;color:var(--gold)}.dcard:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .foot{color:var(--mute);font-size:14px;margin-top:34px;max-width:60em}
 @media(max-width:760px){.hin{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:190px}}
 @media(prefers-reduced-motion:no-preference){.orb{transform-origin:330px 120px;animation:sp 14s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}}
@@ -71,6 +74,10 @@ a.card:hover{border-color:var(--c);transform:translateY(-2px);transition:transfo
   </svg>
 </div></section>
 <main>
+  <div class="daily">
+    <a class="dcard" href="/entrainement/"><span class="dk">Chaque jour</span><h2>Entraînement du jour</h2><p id="dsub">5 questions mélangées, 3 minutes. Les questions ratées reviennent.</p></a>
+    <a class="dcard alt" href="/test/"><span class="dk">Mesure tes progrès</span><h2>Mes tests</h2><p id="tsub">Test avant de jouer, après, puis une semaine plus tard.</p></a>
+  </div>
   <div class="tabs" role="tablist">
     <button class="tab" id="tT" role="tab" aria-selected="true">Terminale</button>
     <button class="tab" id="tP" role="tab" aria-selected="false">Première</button>
@@ -114,6 +121,9 @@ function render(lv){$('list').innerHTML=CAT[lv].map(g=>'<section class="theme"><
 let total=0;[...CAT.T,...CAT.P].forEach(g=>g.items.forEach(it=>total+=prog(it)));$('tot').textContent='★ '+total+' étoile'+(total>1?'s':'')+' gagnée'+(total>1?'s':'');
 $('tT').addEventListener('click',()=>render('T'));$('tP').addEventListener('click',()=>render('P'));
 render('T');
+{let R={};try{R=JSON.parse(localStorage.getItem('labo-revision'))||{}}catch(e){}const d=new Date(),T=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const due=Object.values(R.cards||{}).filter(c=>c.due<=T).length;if(R.last===T&&R.doneToday)$('dsub').textContent='Fait aujourd\'hui ✓ Série : '+(R.streak||1)+' jour'+((R.streak||1)>1?'s':'')+'. Reviens demain.';
+ else if(due)$('dsub').textContent=due+' question'+(due>1?'s':'')+' à revoir aujourd\'hui'+(R.streak?' · série : '+R.streak+' j':'')+'.';}
 }
 </script>
 </body>
