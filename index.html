@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Labo de sciences</title>
+<title>Académie de Vel-Naur</title>
+<script src="/assets/recit.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script>
@@ -48,6 +49,7 @@ a.card:hover{border-color:var(--c);transform:translateY(-2px);transition:transfo
 .daily{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:26px}
 .dcard{display:block;border-radius:18px;padding:16px 20px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#1d2430,#3b2a63)}.dcard.alt{background:linear-gradient(135deg,#0e7490,#065f46)}
 .dcard h2{margin:2px 0 4px;font-size:24px}.dcard p{margin:0;color:#dfe6f0}.dk{font-weight:800;font-size:13px;color:var(--gold)}.dcard:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.kick{font-weight:800;color:var(--gold)!important;margin:0 0 8px!important}.arcl{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#6d28d9}
 .foot{color:var(--mute);font-size:14px;margin-top:34px;max-width:60em}
 @media(max-width:760px){.hin{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:190px}}
 @media(prefers-reduced-motion:no-preference){.orb{transform-origin:330px 120px;animation:sp 14s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}}
@@ -56,7 +58,8 @@ a.card:hover{border-color:var(--c);transform:translateY(-2px);transition:transfo
 <body>
 <section class="hero"><div class="hin">
   <div>
-    <h1>Labo de sciences</h1>
+    <h1>Académie de <span style="white-space:nowrap">Vel-Naur</span></h1>
+    <p class="kick recit">Dans <i>Les Architectes du Réel</i>, la magie s'appelle physique-chimie. Bienvenue à l'Académie.</p>
     <p>Des mini-jeux pour <b>voir</b> la physique-chimie du lycée avant de la calculer : tu règles, tu observes, puis chaque calcul est expliqué étape par étape.</p>
     <div class="tot" id="tot">★ 0 étoile gagnée</div>
   </div>
@@ -75,8 +78,8 @@ a.card:hover{border-color:var(--c);transform:translateY(-2px);transition:transfo
 </div></section>
 <main>
   <div class="daily">
-    <a class="dcard" href="/entrainement/"><span class="dk">Chaque jour</span><h2>Entraînement du jour</h2><p id="dsub">5 questions mélangées, 3 minutes. Les questions ratées reviennent.</p></a>
-    <a class="dcard alt" href="/test/"><span class="dk">Mesure tes progrès</span><h2>Mes tests</h2><p id="tsub">Test avant de jouer, après, puis une semaine plus tard.</p></a>
+    <a class="dcard" href="/entrainement/"><span class="dk">Chaque jour</span><h2><span class="recit">Le Codex · </span>Entraînement du jour</h2><p id="dsub">5 questions mélangées, 3 minutes. Les questions ratées reviennent.</p></a>
+    <a class="dcard alt" href="/test/"><span class="dk">Mesure tes progrès</span><h2><span class="recit">Les épreuves · </span>Mes tests</h2><p id="tsub">Test avant de jouer, après, puis une semaine plus tard.</p></a>
   </div>
   <div class="tabs" role="tablist">
     <button class="tab" id="tT" role="tab" aria-selected="true">Terminale</button>
@@ -91,10 +94,10 @@ const $=id=>document.getElementById(id);
 const C={meca:'#ea580c',chim:'#be185d',ener:'#0e7490',onde:'#7c3aed'};
 const CAT={T:[
   {th:'Mouvement et interactions',items:[
-    {t:'Mécanique : projectiles et particules',d:'Service au volley, condensateur, bilan des forces et questions chrono.',u:'/terminale/mecanique/',k:'labo-meca',max:20,c:C.meca},
+    {t:'Mécanique : projectiles et particules',d:'Service au volley, condensateur, bilan des forces et questions chrono.',u:'/terminale/mecanique/',r:'Arc 5 · La parabole de toutes les chutes',k:'labo-meca',max:20,c:C.meca},
     {t:'Satellites et lois de Kepler',d:'Mets un satellite en orbite, compare les périodes, vérifie T²/a³.',c:C.meca}]},
   {th:'Constitution et transformations de la matière',items:[
-    {t:'Le titrage acide-base',d:'Burette, pH-mètre, indicateurs colorés : trouve l\'équivalence et le pKa.',u:'/terminale/titrage/',k:'labo-titrage',max:5,c:C.chim},
+    {t:'Le titrage acide-base',d:'Burette, pH-mètre, indicateurs colorés : trouve l\'équivalence et le pKa.',u:'/terminale/titrage/',r:'Arc 7 · Le puits de Mérandhas',k:'labo-titrage',max:5,c:C.chim},
     {t:'Cinétique et équilibre',d:'Vitesse de réaction, temps de demi-réaction, quotient de réaction.',c:C.chim}]},
   {th:'Énergie, ondes et signaux',items:[
     {t:'Le circuit RC',d:'Charge et décharge d\'un condensateur, constante de temps τ = RC.',c:C.ener},
@@ -113,7 +116,7 @@ function prog(it){if(!it.k)return 0;let s={};try{s=JSON.parse(localStorage.getIt
   const n=Object.keys(s.done||{}).length+(it.k==='labo-meca'?Math.min(5,Math.floor((s.best||0)/2)):0);return Math.min(it.max,n)}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function card(it){const on=!!it.u,p=prog(it);
-  const inner='<h3>'+esc(it.t)+'</h3><p>'+esc(it.d)+'</p>'+(on?'<div class="bar" aria-hidden="true"><i style="width:'+(100*p/it.max)+'%"></i></div>':'')+
+  const inner=(it.r?'<span class="arcl recit">'+esc(it.r)+'</span>':'')+'<h3>'+esc(it.t)+'</h3><p>'+esc(it.d)+'</p>'+(on?'<div class="bar" aria-hidden="true"><i style="width:'+(100*p/it.max)+'%"></i></div>':'')+
    '<div class="meta"><span class="pill">'+(on?'Jouer':'Bientôt')+'</span>'+(on?'<span class="st">★ '+p+' / '+it.max+'</span>':'')+'</div>';
   return on?'<a class="card on" style="--c:'+it.c+'" href="'+it.u+'">'+inner+'</a>':'<div class="card soon" style="--c:'+it.c+'">'+inner+'</div>'}
 function render(lv){$('list').innerHTML=CAT[lv].map(g=>'<section class="theme"><h2>'+esc(g.th)+'</h2><div class="cards">'+g.items.map(card).join('')+'</div></section>').join('');

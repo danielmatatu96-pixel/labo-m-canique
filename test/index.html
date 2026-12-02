@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mes tests · Labo de sciences</title>
+<title>Mes tests · Académie de Vel-Naur</title>
+<script src="/assets/recit.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +31,7 @@ code{font-size:15px;background:var(--bg);padding:4px 8px;border-radius:8px;overf
 </style>
 </head>
 <body><main>
-<a class="back" href="/">← Labo de sciences</a>
+<a class="back" href="/">← Académie de Vel-Naur</a>
 <div id="app"></div>
 </main>
 <script src="/assets/questions.js"></script>
@@ -46,7 +47,7 @@ function bilan(){const rows=Object.keys(LABO_JEUX).map(j=>{const d=D[j]||{},J=LA
   return '<section class="card"><h2>'+J.nom+'</h2>'+r('avant')+r('apres')+r('semaine')+'<p class="muted">'+(next==='avant'?'À faire avant de jouer.':next==='apres'?'À faire une fois toutes les missions réussies.':next==='semaine'?(d.apres&&L.days(d.apres.date,L.today())>=7?'C\'est le moment du test de rappel.':'Test de rappel disponible 7 jours après le test d\'arrivée.'):'Les trois tests sont faits.')+'</p>'+
     (next&&!(next==='semaine'&&L.days(d.apres.date,L.today())<7)?'<a class="btn go" href="?jeu='+j+'&p='+next+'">'+NOMS[next]+'</a> ':'')+'<a class="btn" href="'+J.url+'">Aller au jeu</a></section>'}).join('');
   const code=Object.keys(LABO_JEUX).map(j=>{const d=D[j]||{};return j.toUpperCase()+' '+['avant','apres','semaine'].map(k=>d[k]?d[k].score:'-').join('/')}).join(' · ');
-  $('app').innerHTML='<h1>Mes tests</h1><p class="lead">5 questions avant de jouer, les mêmes après, puis une semaine plus tard. Ça mesure ce que tu as vraiment retenu, pas seulement ce que tu as fait.</p>'+rows+
+  $('app').innerHTML='<h1><span class="recit">Les épreuves de l\'Académie · </span>Mes tests</h1><p class="lead">5 questions avant de jouer, les mêmes après, puis une semaine plus tard. Ça mesure ce que tu as vraiment retenu, pas seulement ce que tu as fait.</p>'+rows+
    '<section class="card"><h2>Envoyer mon bilan à mon prof</h2><p>Copie ce code et envoie-le par message :</p><p><code id="code">'+code+'</code></p><button class="btn go" id="cp">Copier mon bilan</button> <span id="cpok" class="muted" role="status"></span></section>';
   $('cp').addEventListener('click',()=>{navigator.clipboard.writeText($('code').textContent).then(()=>$('cpok').textContent='Copié !',()=>$('cpok').textContent='Sélectionne le code et copie-le à la main.')})}
 function run(){const J=LABO_JEUX[jeu],qs=LABO_Q.filter(q=>q.d&&q.j===jeu);let i=0;const ans=[];

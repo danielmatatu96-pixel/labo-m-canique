@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le titrage · Labo de sciences</title>
+<title>Le titrage · Académie de Vel-Naur</title>
+<script src="/assets/recit.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -54,8 +55,9 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10p
 </style>
 </head>
 <body>
-<header><div><a class="back" href="/">← Labo de sciences</a><h1>Le titrage acide-base</h1></div><div class="stars" id="stars">★ 0 / 5</div></header>
+<header><div><a class="back" href="/">← Académie de Vel-Naur</a><h1>Le titrage acide-base</h1></div><div class="stars" id="stars">★ 0 / 5</div></header>
 <main>
+  <div id="sc"></div>
   <div id="ban"></div>
   <div class="mission"><h2 id="mt"></h2><div class="dots" id="dots"></div><div id="mx"></div><div class="q" id="qz"></div></div>
   <div class="stage"><canvas id="cv" role="img" aria-label="Montage de titrage et courbe du pH"></canvas></div>
@@ -179,6 +181,10 @@ $('der').addEventListener('change',draw);
 $('fb').addEventListener('click',e=>{if(e.target.closest('[data-next]'))load(Math.min(4,m+1))});
 $('dots').addEventListener('click',e=>{const b=e.target.closest('.dot');if(b)load(+b.dataset.i)});
 new ResizeObserver(()=>draw()).observe($('cv'));
+VN.scene($('sc'),{id:'titrage',arc:'Arc 7 · Chapitre 32',lieu:'Le puits de Mérandhas',
+  nar:'À Mérandhas, l\'eau du puits est tombée à pH 3,1. Pour la corriger sans la rendre dangereuse, il faut savoir exactement combien d\'acide elle contient.',
+  lignes:[['Farid','On dose d\'abord. On corrige ensuite.'],['Maya','Regarde la courbe : le saut de pH, c\'est l\'équivalence.']],
+  lead:'Le titrage, c\'est la méthode de l\'Académie pour mesurer avant d\'agir.'});
 stars();ban();load(0);
 }
 </script>

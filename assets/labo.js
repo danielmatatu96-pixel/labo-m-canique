@@ -1,4 +1,4 @@
-/* Outils communs du Labo de sciences : stockage local, QCM avec explication par erreur,
+/* Outils communs de l'Académie de Vel-Naur : stockage local, QCM avec explication par erreur,
    missions corrigées étape par étape, bandeau des tests avant / après. */
 (function(){
 const L={};
@@ -7,7 +7,7 @@ L.set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 L.today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 L.days=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 L.shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-L.num=s=>parseFloat(String(s||'').trim().replace(/\s/g,'').replace(',','.').replace(/[×x]10\^?/i,'e'));
+L.num=s=>parseFloat(String(s||'').trim().replace(/[−–]/g,'-').replace(/\s/g,'').replace(',','.').replace(/[×x]10\^?/i,'e'));
 
 const st=document.createElement('style');st.textContent=
 '.trace{margin:8px 0 0;padding:0;list-style:none}.trace li{padding:6px 10px;margin:4px 0;border-radius:10px;background:rgba(5,150,105,.10);font-size:15px}'+
@@ -41,10 +41,10 @@ L.stepper=(box,fb,steps,onWin,onAttempt)=>{let k=0;const trace=[];
     const inp=box.querySelector('input');if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('[data-k=num]').click()})}
   box.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const s=steps[k];let good,msg='';
     if(b.dataset.k==='num'){const v=L.num(box.querySelector('input').value);if(isNaN(v)){show('info','Écris un nombre, par exemple 9,5 ou 0,075.');return}
-      good=Math.abs(v-s.ans)<=s.tol;if(!good){const e2=(s.errs||[]).find(x=>Math.abs(v-x.v)<=(x.tol||Math.abs(x.v)*0.03+1e-12));msg=e2?e2.m:(s.bad||'Ce n\'est pas la bonne valeur. Reprends le calcul.')}}
+      good=Math.abs(v-s.ans)<=s.tol;if(!good){const e2=(s.errs||[]).find(x=>Math.abs(v-x.v)<=(x.tol||Math.abs(x.v)*0.03+1e-12));s.whoE=e2?{v:e2.who}:null;msg=e2?e2.m:(s.bad||'Ce n\'est pas la bonne valeur. Reprends le calcul.')}}
     else{const i=+b.dataset.k;good=i===s.ans;if(!good)msg=(s.w&&s.w[i])||s.bad||'Ce n\'est pas ça.'}
     onAttempt&&onAttempt(k,good);
-    if(!good){show('ko','<b>Pas encore.</b> '+msg);return}
+    if(!good){const wh=(s.whoE&&s.whoE.v)||s.who;show('ko','<b>Pas encore.</b> '+(wh&&window.VN?VN.voix(wh):'')+msg);return}
     trace.push(s.ok);k++;if(k<steps.length){show('ok','<b>Juste !</b> '+s.ok+' Passe à l\'étape suivante.');render()}else{box.innerHTML='<ul class="trace">'+trace.map(t=>'<li>'+t+'</li>').join('')+'</ul>';onWin()}};
   render()};
 
