@@ -61,7 +61,7 @@ function show(){pips();if(!set.length){$('box').innerHTML='<p class="qcard">'+(d
   if(i>=set.length){const n=res.filter(Boolean).length;
     if(R.last!==T){R.streak=(R.last===L.today(-1))?(R.streak||0)+1:1}R.last=T;R.doneToday=true;L.set('labo-revision',R);stats();
     $('box').innerHTML='<p class="qcard">'+n+' / '+set.length+' aujourd\'hui</p><p>'+(n===set.length?'Parfait ! Ces questions reviendront dans quelques jours pour bien s\'ancrer.':'Les questions ratées reviendront demain. C\'est normal de se tromper : c\'est en se testant qu\'on retient.')+'</p><p>Série : <b>'+R.streak+' jour'+(R.streak>1?'s':'')+'</b> d\'affilée.</p><p><a class="btn go" href="/" style="display:inline-block;text-decoration:none">Retour aux jeux</a></p>';return}
-  const q=set[i];$('box').innerHTML='<div class="tag">'+LABO_JEUX[q.j].nom+' · question '+(i+1)+' sur '+set.length+'</div><div id="q"></div>';
+  const q=set[i];$('box').innerHTML='<div class="tag">'+LABO_JEUX[q.j].nom+(q.tr?' · situation nouvelle':'')+' · question '+(i+1)+' sur '+set.length+'</div><div id="q"></div>';
   L.qcm($('q'),q,{next:i<set.length-1?'Question suivante':'Voir mon bilan',onNext:()=>{i++;show()},onAnswer:ok=>{res.push(ok);const c=R.cards[q.id]||{box:0};
     c.box=ok?Math.min(5,c.box+1):1;c.due=L.today(GAP[c.box-1]);R.cards[q.id]=c;L.set('labo-revision',R);pips()}})}
 stats();show();

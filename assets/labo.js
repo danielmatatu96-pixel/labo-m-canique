@@ -54,5 +54,14 @@ L.banner=(jeu,done)=>{const d=L.get('labo-diag',{})[jeu]||{},fin=window.LABO_JEU
   if(!d.apres&&done>=fin)return '<div class="dbanner"><span>Toutes les missions sont faites : refais le test pour voir tes progrès.</span><a href="'+u+'apres">Faire le test d\'arrivée</a></div>';
   if(d.apres&&!d.semaine&&L.days(d.apres.date,L.today())>=7)return '<div class="dbanner"><span>Une semaine a passé : qu\'as-tu retenu ?</span><a href="'+u+'semaine">Faire le test de rappel</a></div>';
   return ''};
+/* Sauvegarde de la progression : tout ce qui commence par labo- ou vn- dans le navigateur. */
+L.dump=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(labo-|vn-)/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return {app:'vel-naur',v:1,date:L.today(),data:o}};
+L.load=obj=>{if(!obj||obj.app!=='vel-naur'||!obj.data)throw new Error('format');let n=0;for(const k in obj.data){if(/^(labo-|vn-)/.test(k)&&typeof obj.data[k]==='string'){localStorage.setItem(k,obj.data[k]);n++}}return n};
+L.saveBox=()=>'<section class="card" id="savebox"><h2>Sauvegarder ma progression</h2><p>Ta progression est gardée dans ce navigateur seulement. Avant de changer d\'appareil ou de vider ton navigateur, télécharge ta sauvegarde, puis ouvre-la ici sur l\'autre appareil.</p>'+
+  '<p><button class="btn go" id="sv-dl">Télécharger ma sauvegarde</button> <button class="btn" id="sv-op">Ouvrir une sauvegarde</button><input type="file" id="sv-in" accept=".json,application/json" class="sr" tabindex="-1" aria-hidden="true"></p><p id="sv-msg" role="status" class="muted"></p></section>';
+L.saveWire=()=>{const d=document.getElementById('sv-dl'),f=document.getElementById('sv-in'),m=document.getElementById('sv-msg');if(!d)return;
+  d.addEventListener('click',()=>{const b=new Blob([JSON.stringify(L.dump())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vel-naur-progression-'+L.today()+'.json';document.body.appendChild(a);a.click();a.remove();m.textContent='Sauvegarde téléchargée.'});
+  document.getElementById('sv-op').addEventListener('click',()=>f.click());
+  f.addEventListener('change',()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const n=L.load(JSON.parse(r.result));m.textContent='Progression restaurée ('+n+' éléments). La page va se recharger.';setTimeout(()=>location.reload(),900)}catch(e){m.textContent='Ce fichier n\'est pas une sauvegarde de l\'Académie.'}};r.readAsText(file)})};
 window.LABO=L;
 })();
