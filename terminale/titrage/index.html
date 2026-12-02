@@ -57,8 +57,8 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10p
 <body>
 <header><div><a class="back" href="/">← Académie de Vel-Naur</a><h1>Le titrage acide-base</h1></div><div class="stars" id="stars">★ 0 / 5</div></header>
 <main>
-  <div id="sc"></div>
   <div id="ban"></div>
+  <div id="sc"></div>
   <div class="mission"><h2 id="mt"></h2><div class="dots" id="dots"></div><div id="mx"></div><div class="q" id="qz"></div></div>
   <div class="stage"><canvas id="cv" role="img" aria-label="Montage de titrage et courbe du pH"></canvas></div>
   <div class="grid">
@@ -181,10 +181,28 @@ $('der').addEventListener('change',draw);
 $('fb').addEventListener('click',e=>{if(e.target.closest('[data-next]'))load(Math.min(4,m+1))});
 $('dots').addEventListener('click',e=>{const b=e.target.closest('.dot');if(b)load(+b.dataset.i)});
 new ResizeObserver(()=>draw()).observe($('cv'));
-VN.scene($('sc'),{id:'titrage',arc:'Arc 7 · Chapitre 32',lieu:'Le puits de Mérandhas',
-  nar:'À Mérandhas, l\'eau du puits est tombée à pH 3,1. Pour la corriger sans la rendre dangereuse, il faut savoir exactement combien d\'acide elle contient.',
-  lignes:[['Farid','On dose d\'abord. On corrige ensuite.'],['Maya','Regarde la courbe : le saut de pH, c\'est l\'équivalence.']],
-  lead:'Le titrage, c\'est la méthode de l\'Académie pour mesurer avant d\'agir.'});
+VN.scene($('sc'),{id:'titrage',arc:'Arc 7 · Chapitre 32',lieu:'Ce que la balance exige',
+  nar:'À Mérandhas, deux robes grises ont versé un flacon dans le puits central. Quarante-trois habitants ont bu l\'eau, tombée à pH 3,1. Aelys veut neutraliser : encore faut-il savoir combien d\'acide il y a.',
+  lignes:[['Lina','Et si ce n\'est pas seulement un acide ?'],['Farid','Ton minimum n\'est pas net. Prolonge les deux droites : leur intersection est à droite de ta marque.']],
+  lead:'Doser avant d\'agir : c\'est tout le sens du titrage. Entraîne-toi ici avec le pH-mètre, puis relève l\'épreuve, avec un conductimètre.',
+  epreuve:{bouton:'le titrage du flacon',
+   intro:'On prélève V<sub>A</sub> = 10,0 mL du liquide du flacon dilué (un acide fort), titré par la soude à C<sub>B</sub> = 0,100 mol/L. On suit la conductance G. Conductivités ioniques molaires : H⁺ 35,0 ; Na⁺ 5,0 ; OH⁻ 19,8 (× 10<sup>−3</sup> S·m²·mol<sup>−1</sup>).',
+   svg:'<svg viewBox="0 0 400 230" role="img" aria-label="Conductance en fonction du volume de soude versé : elle descend, s\'arrondit vers 8 mL, puis remonte ; deux droites prolongées en pointillés"><g stroke="currentColor" fill="none"><line x1="40" y1="200" x2="390" y2="200"/><line x1="40" y1="200" x2="40" y2="15"/></g><g fill="currentColor" font-size="12"><text x="390" y="192" text-anchor="end">V soude (mL)</text><text x="46" y="20">G</text><text x="40" y="214" text-anchor="middle">0</text><text x="137" y="214" text-anchor="middle">4</text><text x="234" y="214" text-anchor="middle">8</text><text x="332" y="214" text-anchor="middle">12</text></g><g stroke="#be185d" stroke-width="2" stroke-dasharray="6 5"><line x1="40" y1="46" x2="283" y2="149"/><line x1="137" y1="151" x2="380" y2="94"/></g><g fill="#0e7490"><circle cx="40" cy="46" r="3.5"/><circle cx="64" cy="57" r="3.5"/><circle cx="89" cy="67" r="3.5"/><circle cx="113" cy="77" r="3.5"/><circle cx="137" cy="87" r="3.5"/><circle cx="162" cy="98" r="3.5"/><circle cx="186" cy="107" r="3.5"/><circle cx="198" cy="111" r="3.5"/><circle cx="210" cy="114" r="3.5"/><circle cx="222" cy="117" r="3.5"/><circle cx="234" cy="123" r="3.5"/><circle cx="247" cy="123" r="3.5"/><circle cx="259" cy="122" r="3.5"/><circle cx="283" cy="117" r="3.5"/><circle cx="307" cy="111" r="3.5"/><circle cx="332" cy="105" r="3.5"/><circle cx="356" cy="100" r="3.5"/><circle cx="380" cy="94" r="3.5"/></g></svg>',
+   steps:[
+    {p:'Avant l\'équivalence, pourquoi la conductance diminue-t-elle ?',type:'choice',choices:['Chaque H⁺ consommé est remplacé par un Na⁺, qui conduit 7 fois moins','Tous les ions disparaissent de la solution'],ans:0,who:'Maya',ok:'H⁺ + HO⁻ → H₂O : un H⁺ (35,0) part, un Na⁺ (5,0) arrive. G chute.',
+     w:['','Le nombre d\'ions ne change pas : un H⁺ est remplacé par un Na⁺. C\'est leur conductivité qui change.']},
+    {p:'Où lire l\'équivalence sur cette courbe ?',type:'choice',choices:['Au point le plus bas de la courbe','À l\'intersection des deux droites prolongées'],ans:1,who:'Farid',ok:'Les ions spectateurs relèvent le fond et l\'arrondissent ; seules les pentes sont fiables. On lit l\'intersection.',
+     w:['Le fond est arrondi par les ions spectateurs : le minimum n\'est pas net. Les pentes, elles, ne dépendent que des ions qui changent.','']},
+    {p:'Les deux droites ont pour équations G = 1,20 − 0,080 V et G = 0,20 + 0,045 V (V en mL). Calcule le volume équivalent V<sub>E</sub>.',type:'num',ans:8.0,tol:0.1,unit:'mL',ph:'ex. 7,5',who:'Farid',ok:'1,20 − 0,080 V = 0,20 + 0,045 V, donc 1,00 = 0,125 V et V<sub>E</sub> = 8,0 mL.',
+     errs:[{v:6.5,tol:0.2,m:'C\'est la marque d\'Aelys, lue sur le fond arrondi. Résous l\'égalité des deux équations.'},{v:12.5,tol:0.3,m:'Tu as divisé dans le mauvais sens : 0,125 V = 1,00, donc V = 1,00 ÷ 0,125.'},{v:28,tol:1,m:'Les pentes sont de signes opposés : en égalant, on additionne 0,080 et 0,045.'}],bad:'Égale les deux expressions de G et isole V.'},
+    {p:'À l\'équivalence, n(H⁺) = n(HO⁻) versé, donc C<sub>A</sub> V<sub>A</sub> = C<sub>B</sub> V<sub>E</sub>. Calcule C<sub>A</sub>.',type:'num',ans:0.080,tol:0.002,unit:'mol/L',ph:'ex. 0,05',who:'Lina',ok:'C<sub>A</sub> = 0,100 × 8,0 ÷ 10,0 = 0,080 mol/L.',
+     errs:[{v:0.065,tol:0.002,m:'C\'est le résultat avec la marque d\'Aelys (6,5 mL) : près de 20 % de trop peu. Prends V<sub>E</sub> = 8,0 mL.'},{v:0.125,tol:0.003,m:'Tu as inversé les volumes : C<sub>A</sub> = C<sub>B</sub> × V<sub>E</sub> ÷ V<sub>A</sub>.'},{v:80,tol:2,m:'Tes deux volumes ne sont pas dans la même unité. Mets V<sub>E</sub> et V<sub>A</sub> tous les deux en mL (ou tous les deux en L).'}],bad:'C<sub>A</sub> = C<sub>B</sub> × V<sub>E</sub> ÷ V<sub>A</sub>.'},
+    {p:'Farid attend que l\'aiguille se fixe entre deux ajouts. Pourquoi ?',type:'choice',choices:['La neutralisation chauffe la solution, et la conductivité augmente d\'environ 2 % par degré','Il faut laisser le temps aux ions spectateurs de disparaître'],ans:0,who:'Keryn',ok:'La réaction est exothermique : titrer trop vite fausse les pentes. Une mesure précise engage la santé de ceux qu\'on soigne.',
+     w:['','Les ions spectateurs ne réagissent pas : ils restent du début à la fin.']}],
+   fin:'Tu as lu l\'équivalence là où les droites se coupent, pas là où la courbe a l\'air de s\'arrêter.'},
+  vignette:{titre:'Paris, 1824',source:'D\'après Les Architectes du Réel, chapitre 32.',
+   html:'<p>Gay-Lussac veut mesurer la force d\'une solution décolorante : combien de solution de chlore faut-il pour décolorer un volume donné d\'indigo ? Plutôt que de peser, il mesure des volumes avec une burette graduée, et c\'est la couleur de l\'indigo qui signale la fin. C\'est la naissance de la volumétrie : un volume se lit sur le verre, sans séchage ni pesée.</p>',
+   question:'Gay-Lussac repérait l\'équivalence par un changement de couleur, Aelys par une rupture de pente. Quand la conductimétrie devient-elle indispensable là où un indicateur coloré échoue ?'}});
 stars();ban();load(0);
 }
 </script>
